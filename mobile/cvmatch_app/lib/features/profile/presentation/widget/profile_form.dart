@@ -1,11 +1,9 @@
 import 'package:cvmatch_app/common/widgets/custom_bottom_navbar.dart';
-import 'package:cvmatch_app/core/constants/route_name.dart';
 import 'package:cvmatch_app/features/profile/presentation/widget/build_logout_button.dart';
 import 'package:cvmatch_app/features/profile/presentation/widget/build_my_cv.dart';
 import 'package:cvmatch_app/features/profile/presentation/widget/build_personal_information.dart';
 import 'package:cvmatch_app/features/profile/presentation/widget/build_profile_header.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 class ProfileForm extends StatefulWidget {
   const ProfileForm({super.key});
@@ -60,16 +58,7 @@ class _ProfileFormState extends State<ProfileForm> {
       ),
 
       // Bottom navigation
-      bottomNavigationBar: CustomBottomNavBar(
-        currentIndex: 2,
-        onTap: (index) {
-          if (index == 1) {
-            context.goNamed(RouteName.historyPageName);
-          } else if (index == 2) {
-            context.goNamed(RouteName.profilePageName);
-          }
-        },
-      ),
+      bottomNavigationBar: CustomBottomNavBar(currentIndex: 2),
     );
   }
 }

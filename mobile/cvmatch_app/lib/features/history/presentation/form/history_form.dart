@@ -1,11 +1,9 @@
 import 'package:cvmatch_app/common/widgets/custom_bottom_navbar.dart';
-import 'package:cvmatch_app/core/constants/route_name.dart';
 import 'package:cvmatch_app/features/history/presentation/widget/analysis_history_card.dart';
 import 'package:cvmatch_app/features/history/presentation/widget/history_filter.dart';
 import 'package:cvmatch_app/features/history/presentation/widget/history_search_bar.dart';
 import 'package:cvmatch_app/features/history/presentation/widget/history_statistics.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 class HistoryForm extends StatefulWidget {
   const HistoryForm({super.key});
@@ -166,13 +164,7 @@ class _HistoryFormState extends State<HistoryForm> {
       ),
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: 1,
-        onTap: (index) {
-          if (index == 1) {
-            context.goNamed(RouteName.historyPageName);
-          } else if (index == 2) {
-            context.goNamed(RouteName.profilePageName);
-          }
-        },
+        
       ),
     );
   }
@@ -235,4 +227,5 @@ class _HistoryFormState extends State<HistoryForm> {
       ),
     );
   }
+
 }

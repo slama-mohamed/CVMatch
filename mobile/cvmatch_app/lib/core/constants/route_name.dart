@@ -3,6 +3,9 @@ class RouteName {
   static const String registerPageName = 'registerPage';
   static const String historyPageName = 'historyPage';
   static const String profilePageName = 'profilePage';
+  static const String homePageName = 'homePage';
+  static const String editProfilePageName = 'editProfilePage';
+  static const String changePasswordPageName = 'changePasswordPage';
 }
 
 class RoutePath {
@@ -10,4 +13,7 @@ class RoutePath {
   static const String registerPagePath = '/register';
   static const String historyPagePath = '/history';
   static const String profilePagePath = '/profile';
+  static const String homePagePath = '/home';
+  static const String editProfilePagePath = '/edit-profile';
+  static const String changePasswordPagePath = '/change-password';
 }
