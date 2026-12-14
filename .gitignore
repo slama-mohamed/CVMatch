@@ -1,0 +1,30 @@
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Java / Maven
+**/target/
+
+# Python
+**/__pycache__/
+**/.venv/
+**/venv/
+*.pyc
+
+# Flutter / Dart
+**/.dart_tool/
+**/build/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Private uploaded CV files
+uploads/
