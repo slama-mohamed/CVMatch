@@ -1,8 +1,14 @@
 
+# ==========================================
+# CVMatch - Global Git Ignore
+# ==========================================
+
 # Secrets
 .env
 .env.*
 !.env.example
+application-local.properties
+application-dev.properties
 
 # Java / Maven
 **/target/
@@ -12,12 +18,15 @@
 **/.venv/
 **/venv/
 *.pyc
+.pytest_cache/
+.mypy_cache/
 
 # Flutter / Dart
 **/.dart_tool/
 **/build/
 **/.flutter-plugins
 **/.flutter-plugins-dependencies
+**/.pub-cache/
 
 # IDE
 .idea/
@@ -28,3 +37,9 @@
 
 # Private uploaded CV files
 uploads/
+**/uploads/
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
