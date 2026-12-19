@@ -1,7 +1,10 @@
-import 'package:cvmatch_app/features/profile/presentation/widget/password_field.dart';
-import 'package:cvmatch_app/features/profile/presentation/widget/password_security_tips.dart';
-import 'package:cvmatch_app/features/profile/presentation/widget/password_strength_indicator.dart';
+
+import 'package:cvmatch_app/features/change_password/presentation/functions/change_password_actions.dart';
+import 'package:cvmatch_app/features/change_password/presentation/widget/password_field.dart';
+import 'package:cvmatch_app/features/change_password/presentation/widget/password_security_tips.dart';
+import 'package:cvmatch_app/features/change_password/presentation/widget/password_strength_indicator.dart';
 import 'package:cvmatch_app/features/profile/presentation/widget/profile_section.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -16,9 +19,12 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
   static const _background = Color(0xFFF6F8FC);
 
   final _formKey = GlobalKey<FormState>();
+
   final _currentPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+
+  bool _isUpdating = false;
 
   @override
   void dispose() {
@@ -139,7 +145,9 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 12),
-          PasswordStrengthIndicator(password: _newPasswordController.text),
+          PasswordStrengthIndicator(
+            password: _newPasswordController.text,
+          ),
           const SizedBox(height: 18),
           PasswordField(
             controller: _confirmPasswordController,
@@ -158,7 +166,7 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilledButton(
-          onPressed: _updatePassword,
+          onPressed: _isUpdating ? null : _updatePassword,
           style: FilledButton.styleFrom(
             backgroundColor: const Color(0xFF2563EB),
             padding: const EdgeInsets.symmetric(vertical: 15),
@@ -170,11 +178,20 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
               borderRadius: BorderRadius.circular(14),
             ),
           ),
-          child: const Text('Update Password'),
+          child: _isUpdating
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text('Update Password'),
         ),
         const SizedBox(height: 10),
         OutlinedButton(
-          onPressed: () => context.pop(),
+          onPressed: _isUpdating ? null : () => context.pop(),
           style: OutlinedButton.styleFrom(
             foregroundColor: const Color(0xFF475467),
             side: const BorderSide(color: Color(0xFFD0D5DD)),
@@ -202,19 +219,24 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
 
   String? _validateNewPassword(String? value) {
     final password = value ?? '';
+
     if (password.isEmpty) {
       return 'Enter your new password.';
     }
+
     if (password.length < 8) {
       return 'New password must contain at least 8 characters.';
     }
+
     if (!RegExp(r'[A-Za-z]').hasMatch(password) ||
         !RegExp(r'\d').hasMatch(password)) {
       return 'Include at least one letter and one number.';
     }
+
     if (password == _currentPasswordController.text) {
       return 'Choose a password different from your current password.';
     }
+
     return null;
   }
 
@@ -222,19 +244,37 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
     if (value == null || value.isEmpty) {
       return 'Confirm your new password.';
     }
+
     if (value != _newPasswordController.text) {
       return 'Passwords do not match.';
     }
+
     return null;
   }
 
-  void _updatePassword() {
-    if (!_formKey.currentState!.validate()) return;
+  
+Future<void> _updatePassword() async {
+  if (!_formKey.currentState!.validate()) return;
+
+  setState(() {
+    _isUpdating = true;
+  });
+
+  try {
+    await ChangePasswordActions.updatePassword(
+      currentPassword: _currentPasswordController.text,
+      newPassword: _newPasswordController.text,
+    );
+
+    if (!mounted) return;
 
     _currentPasswordController.clear();
     _newPasswordController.clear();
     _confirmPasswordController.clear();
-    setState(() {});
+
+    setState(() {
+      _isUpdating = false;
+    });
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -242,7 +282,67 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
         const SnackBar(
           content: Text('Password updated successfully.'),
           behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.green,
         ),
       );
+
+  } on DioException catch (error) {
+    debugPrint('========== PASSWORD ERROR ==========');
+    debugPrint('Type: ${error.type}');
+    debugPrint('Message: ${error.message}');
+    debugPrint('Status: ${error.response?.statusCode}');
+    debugPrint('Response: ${error.response?.data}');
+    debugPrint('Request URL: ${error.requestOptions.uri}');
+    debugPrint('====================================');
+
+    if (!mounted) return;
+
+    String message;
+
+    if (error.response?.statusCode == 400) {
+      message = 'Current password is incorrect or new password is invalid.';
+    } else if (error.response?.statusCode == 401) {
+      message = 'Session expired. Please log in again.';
+    } else if (error.response?.statusCode == 404) {
+      message = 'User not found.';
+    } else if (error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.receiveTimeout ||
+        error.type == DioExceptionType.connectionError) {
+      message = 'Connection problem. Check your network.';
+    } else {
+      message = 'Password update failed. Please try again.';
+    }
+
+    setState(() {
+      _isUpdating = false;
+    });
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.red,
+        ),
+      );
+
+  } catch (error) {
+    debugPrint('UNEXPECTED ERROR: $error');
+
+    if (!mounted) return;
+
+    setState(() {
+      _isUpdating = false;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('An unexpected error occurred.'),
+        backgroundColor: Colors.red,
+      ),
+    );
   }
+}
+
 }

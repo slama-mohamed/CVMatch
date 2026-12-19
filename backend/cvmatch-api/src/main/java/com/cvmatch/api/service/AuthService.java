@@ -39,12 +39,22 @@ public class AuthService {
         }
 
         User user = new User();
+
+        // Required information
         user.setFullName(request.getFullName());
         user.setEmail(request.getEmail());
+
+        // Optional profile information
+        user.setPhoneNumber(request.getPhoneNumber());
+        user.setLocation(request.getLocation());
+        user.setProfessionalTitle(request.getProfessionalTitle());
+
+        // Encrypt password
         user.setPasswordHash(
                 passwordEncoder.encode(request.getPassword())
         );
 
+        // Save user in MySQL
         User savedUser = userRepository.save(user);
 
         return new AuthResponse(

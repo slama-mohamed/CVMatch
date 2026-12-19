@@ -1,7 +1,10 @@
+import 'package:cvmatch_app/core/constants/route_name.dart';
 import 'package:cvmatch_app/features/edit_profile/presentation/widget/account_information_section.dart';
 import 'package:cvmatch_app/features/edit_profile/presentation/widget/edit_profile_actions.dart';
 import 'package:cvmatch_app/features/edit_profile/presentation/widget/edit_profile_avatar.dart';
 import 'package:cvmatch_app/features/edit_profile/presentation/widget/edit_profile_field.dart';
+import 'package:cvmatch_app/features/profile/data/models/user_profile_model.dart';
+import 'package:cvmatch_app/features/profile/presentation/functions/user_profile_actions.dart';
 import 'package:cvmatch_app/features/profile/presentation/widget/profile_section.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -15,25 +18,29 @@ class EditProfileForm extends StatefulWidget {
 
 class _EditProfileFormState extends State<EditProfileForm> {
   static const _background = Color(0xFFF6F8FC);
-  static const _accountEmail = 'mohamed@example.com';
 
   final _formKey = GlobalKey<FormState>();
-  final _fullNameController = TextEditingController(text: 'Mohamed Slama');
-  final _emailController = TextEditingController(text: _accountEmail);
-  final _phoneController = TextEditingController(text: '+216 20 000 000');
-  final _locationController = TextEditingController(text: 'Tunis, Tunisia');
-  final _professionalTitleController = TextEditingController(
-    text: 'Software Engineering Student',
-  );
+  final _profileActions = UserProfileActions();
 
-  late List<String> _savedValues;
+  final _fullNameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _locationController = TextEditingController();
+  final _professionalTitleController = TextEditingController();
+
+  int? _userId;
+
+  List<String> _savedValues = [];
+
+  bool _isLoading = true;
+  bool _isSaving = false;
   bool _allowPop = false;
   bool _confirmingExit = false;
 
   @override
   void initState() {
     super.initState();
-    _savedValues = _currentValues;
+    _loadProfile();
   }
 
   @override
@@ -55,11 +62,102 @@ class _EditProfileFormState extends State<EditProfileForm> {
   ];
 
   bool get _hasUnsavedChanges {
+    if (_savedValues.isEmpty) return false;
+
     final currentValues = _currentValues;
+
     for (var index = 0; index < currentValues.length; index++) {
-      if (currentValues[index] != _savedValues[index]) return true;
+      if (currentValues[index] != _savedValues[index]) {
+        return true;
+      }
     }
+
     return false;
+  }
+
+  // Load profile from Spring Boot
+  Future<void> _loadProfile() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final profile = await _profileActions.getProfile();
+
+      if (!mounted) return;
+
+      _userId = profile.userId;
+
+      _fullNameController.text = profile.fullName;
+      _emailController.text = profile.email;
+      _phoneController.text = profile.phoneNumber ?? '';
+      _locationController.text = profile.location ?? '';
+      _professionalTitleController.text = profile.professionalTitle ?? '';
+
+      setState(() {
+        _savedValues = _currentValues;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _isLoading = false;
+      });
+
+      _showTemporaryMessage('Unable to load your profile.');
+    }
+  }
+
+  // Save profile to Spring Boot
+  Future<void> _saveChanges() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (_userId == null) return;
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      final profile = UserProfileModel(
+        userId: _userId!,
+        fullName: _fullNameController.text.trim(),
+        email: _emailController.text.trim(),
+        phoneNumber: _phoneController.text.trim(),
+        location: _locationController.text.trim(),
+        professionalTitle: _professionalTitleController.text.trim(),
+      );
+
+      final updatedProfile = await _profileActions.saveProfile(profile);
+
+      if (!mounted) return;
+
+      setState(() {
+        _userId = updatedProfile.userId;
+        _fullNameController.text = updatedProfile.fullName;
+        _emailController.text = updatedProfile.email;
+        _phoneController.text = updatedProfile.phoneNumber ?? '';
+        _locationController.text = updatedProfile.location ?? '';
+        _professionalTitleController.text =
+            updatedProfile.professionalTitle ?? '';
+
+        _savedValues = _currentValues;
+        _isSaving = false;
+      });
+
+      // Return to Profile after successful update
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      context.pop();
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _isSaving = false;
+      });
+
+      _showTemporaryMessage('Unable to update your profile.');
+    }
   }
 
   @override
@@ -67,7 +165,9 @@ class _EditProfileFormState extends State<EditProfileForm> {
     return PopScope<Object?>(
       canPop: !_hasUnsavedChanges || _allowPop,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && !_allowPop) _handleCancel();
+        if (!didPop && !_allowPop) {
+          _handleCancel();
+        }
       },
       child: Scaffold(
         backgroundColor: _background,
@@ -79,35 +179,57 @@ class _EditProfileFormState extends State<EditProfileForm> {
           backgroundColor: _background,
           surfaceTintColor: Colors.transparent,
         ),
-        body: SafeArea(
-          top: false,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const EditProfileAvatar(),
-                      const SizedBox(height: 20),
-                      _buildPersonalInformation(),
-                      const SizedBox(height: 20),
-                      AccountInformationSection(
-                        accountEmail: _accountEmail,
-                        creationDate: 'March 12, 2025',
-                      ),
-                      const SizedBox(height: 24),
-                      EditProfileActions(
-                        onSave: _saveChanges,
-                        onCancel: _handleCancel,
-                      ),
-                    ],
-                  ),
+        body: SafeArea(top: false, child: _buildBody()),
+      ),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_userId == null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Unable to load your profile.'),
+            const SizedBox(height: 12),
+            ElevatedButton(onPressed: _loadProfile, child: const Text('Retry')),
+          ],
+        ),
+      );
+    }
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const EditProfileAvatar(),
+                const SizedBox(height: 20),
+                _buildPersonalInformation(),
+                const SizedBox(height: 20),
+                AccountInformationSection(
+                  accountEmail: _emailController.text,
+                  creationDate: 'Not available',
                 ),
-              ),
+                const SizedBox(height: 24),
+                EditProfileActions(
+                  onSave: _isSaving ? () {} : _saveChanges,
+                  onCancel: _handleCancel,
+                ),
+                if (_isSaving) ...[
+                  const SizedBox(height: 12),
+                  const Center(child: CircularProgressIndicator()),
+                ],
+              ],
             ),
           ),
         ),
@@ -128,7 +250,6 @@ class _EditProfileFormState extends State<EditProfileForm> {
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
             validator: _validateFullName,
-            onChanged: _onFieldChanged,
           ),
           const SizedBox(height: 16),
           EditProfileField(
@@ -139,7 +260,6 @@ class _EditProfileFormState extends State<EditProfileForm> {
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             validator: _validateEmail,
-            onChanged: _onFieldChanged,
           ),
           const SizedBox(height: 16),
           EditProfileField(
@@ -150,7 +270,6 @@ class _EditProfileFormState extends State<EditProfileForm> {
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
             validator: _validatePhone,
-            onChanged: _onFieldChanged,
           ),
           const SizedBox(height: 16),
           EditProfileField(
@@ -160,7 +279,6 @@ class _EditProfileFormState extends State<EditProfileForm> {
             icon: Icons.location_on_outlined,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
-            onChanged: _onFieldChanged,
           ),
           const SizedBox(height: 16),
           EditProfileField(
@@ -170,7 +288,6 @@ class _EditProfileFormState extends State<EditProfileForm> {
             icon: Icons.work_outline_rounded,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.done,
-            onChanged: _onFieldChanged,
           ),
         ],
       ),
@@ -186,44 +303,37 @@ class _EditProfileFormState extends State<EditProfileForm> {
 
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
+
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       return 'Enter a valid email address.';
     }
+
     return null;
   }
 
   String? _validatePhone(String? value) {
     final phone = value?.trim() ?? '';
     final digits = RegExp(r'\d').allMatches(phone).length;
+
     if (!RegExp(r'^\+?[\d\s().-]+$').hasMatch(phone) ||
         digits < 7 ||
         digits > 15) {
       return 'Enter a valid phone number.';
     }
+
     return null;
-  }
-
-  void _onFieldChanged(String _) {
-    setState(() {});
-  }
-
-  void _saveChanges() {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() {
-      _savedValues = _currentValues;
-    });
-    _showTemporaryMessage('Profile updated successfully.');
   }
 
   Future<void> _handleCancel() async {
     if (_confirmingExit) return;
+
     if (!_hasUnsavedChanges) {
       context.pop();
       return;
     }
 
     _confirmingExit = true;
+
     final shouldDiscard = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -246,6 +356,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
         ],
       ),
     );
+
     _confirmingExit = false;
 
     if (shouldDiscard == true && mounted) {

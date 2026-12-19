@@ -6,7 +6,7 @@ class LoginUser {
 
   LoginUser(this.repository);
 
-  Future<void> call(LoginEntity user) {
+  Future<String> call(LoginEntity user) {
     return repository.login(user);
   }
 }

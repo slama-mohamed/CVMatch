@@ -1,3 +1,5 @@
+
+import 'package:cvmatch_app/features/cvs/presentation/page/my_cvs_page.dart';
 import 'package:cvmatch_app/features/profile/presentation/widget/profile_section.dart';
 import 'package:flutter/material.dart';
 
@@ -20,7 +22,14 @@ class BuildMyCv extends StatelessWidget {
     return ProfileSectionCard(
       title: 'My CVs',
       trailing: TextButton(
-        onPressed: () => _showComingSoon(context, 'Your CV library'),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const MyCvsPage(),
+            ),
+          );
+        },
         child: const Text('View all'),
       ),
       child: Column(
@@ -76,7 +85,9 @@ class BuildMyCv extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: _blue,
                 padding: const EdgeInsets.symmetric(vertical: 13),
-                side: const BorderSide(color: Color(0xFFD8E3F8)),
+                side: const BorderSide(
+                  color: Color(0xFFD8E3F8),
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(13),
                 ),

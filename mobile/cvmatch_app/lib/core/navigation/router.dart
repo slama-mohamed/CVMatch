@@ -4,13 +4,13 @@ import 'package:cvmatch_app/features/edit_profile/presentation/page/edit_profile
 import 'package:cvmatch_app/features/history/presentation/page/history_page.dart';
 import 'package:cvmatch_app/features/home/presentation/page/home_page.dart';
 import 'package:cvmatch_app/features/profile/presentation/widget/profile_form.dart';
-import 'package:cvmatch_app/features/profile/presentation/page/change_password_page.dart';
+import 'package:cvmatch_app/features/change_password/presentation/page/change_password_page.dart';
 import 'package:cvmatch_app/features/register_page/presentation/page/register_page.dart';
 import 'package:go_router/go_router.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
-    initialLocation: RoutePath.homePagePath,
+    initialLocation: RoutePath.loginPagePath,
     routes: [
       GoRoute(
         path: RoutePath.loginPagePath,

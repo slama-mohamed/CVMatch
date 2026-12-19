@@ -20,11 +20,17 @@ class RegisterActions {
     required String fullName,
     required String email,
     required String password,
+    String? phoneNumber,
+    String? location,
+    String? professionalTitle,
   }) async {
     final user = RegisterEntity(
       fullName: fullName,
       email: email,
       password: password,
+      phoneNumber: phoneNumber,
+      location: location,
+      professionalTitle: professionalTitle,
     );
 
     await registerUser(user);

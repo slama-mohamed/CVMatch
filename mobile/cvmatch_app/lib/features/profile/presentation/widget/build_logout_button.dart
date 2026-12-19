@@ -1,4 +1,8 @@
+
+import 'package:cvmatch_app/core/constants/route_name.dart';
+import 'package:cvmatch_app/core/network/dio_client.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class BuildLogoutButton extends StatelessWidget {
   const BuildLogoutButton({super.key});
@@ -26,16 +30,26 @@ class BuildLogoutButton extends StatelessWidget {
     );
 
     if (confirmed == true && context.mounted) {
-      _showComingSoon(context);
+      await _logout(context);
     }
   }
 
-  void _showComingSoon(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Logout functionality coming soon!'),
-      ),
-    );
+  Future<void> _logout(BuildContext context) async {
+    try {
+      await DioClient.storage.delete(key: 'auth_token');
+
+      if (!context.mounted) return;
+
+      context.goNamed(RouteName.loginPageName);
+    } catch (e) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Logout failed. Please try again.'),
+        ),
+      );
+    }
   }
 
   @override

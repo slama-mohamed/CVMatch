@@ -1,4 +1,5 @@
 
+import 'package:cvmatch_app/core/constants/route_name.dart';
 import 'package:flutter/material.dart';
 
 import 'package:cvmatch_app/features/auth/presentation/functions/login_actions.dart';
@@ -10,6 +11,7 @@ import 'package:cvmatch_app/features/auth/presentation/widgets/mrow.dart';
 import 'package:cvmatch_app/features/auth/presentation/widgets/mtexte.dart';
 
 import 'package:cvmatch_app/features/register_page/presentation/widgets/mybutton.dart';
+import 'package:go_router/go_router.dart';
 
 class Loginform extends StatefulWidget {
   const Loginform({super.key});
@@ -63,6 +65,9 @@ class _LoginformState extends State<Loginform> {
           content: Text('Login successful!'),
         ),
       );
+
+      // Navigate to the home page after successful login
+      context.goNamed(RouteName.profilePageName);
 
     } catch (e) {
       if (!mounted) return;

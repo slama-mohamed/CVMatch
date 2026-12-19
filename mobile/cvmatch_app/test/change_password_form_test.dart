@@ -1,8 +1,8 @@
 import 'package:cvmatch_app/core/constants/route_name.dart';
+import 'package:cvmatch_app/features/change_password/presentation/widget/password_strength_indicator.dart';
 import 'package:cvmatch_app/features/edit_profile/presentation/form/edit_profile_form.dart';
-import 'package:cvmatch_app/features/profile/presentation/page/change_password_page.dart';
-import 'package:cvmatch_app/features/profile/presentation/form/change_password_form.dart';
-import 'package:cvmatch_app/features/profile/presentation/widget/password_strength_indicator.dart';
+import 'package:cvmatch_app/features/change_password/presentation/page/change_password_page.dart';
+import 'package:cvmatch_app/features/change_password/presentation/form/change_password_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

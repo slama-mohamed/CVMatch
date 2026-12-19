@@ -16,6 +16,9 @@ class RegisterRepositoryImpl implements RegisterRepository {
       fullName: user.fullName,
       email: user.email,
       password: user.password,
+      phoneNumber: user.phoneNumber,
+      location: user.location,
+      professionalTitle: user.professionalTitle,
     );
 
     await remoteDataSource.register(request);

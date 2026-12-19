@@ -1,3 +1,4 @@
+
 package com.cvmatch.api.entity;
 
 import jakarta.persistence.*;
@@ -20,6 +21,15 @@ public class User {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    @Column(name = "phone_number", length = 20)
+    private String phoneNumber;
+
+    @Column(name = "location", length = 150)
+    private String location;
+
+    @Column(name = "professional_title", length = 150)
+    private String professionalTitle;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -29,7 +39,7 @@ public class User {
     public User() {
     }
 
-    // Getters et setters
+    // Getters and Setters
 
     public Long getId() {
         return id;
@@ -61,6 +71,30 @@ public class User {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public String getProfessionalTitle() {
+        return professionalTitle;
+    }
+
+    public void setProfessionalTitle(String professionalTitle) {
+        this.professionalTitle = professionalTitle;
     }
 
     public LocalDateTime getCreatedAt() {

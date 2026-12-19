@@ -1,10 +1,22 @@
+
 import 'package:cvmatch_app/core/constants/route_name.dart';
 import 'package:cvmatch_app/features/profile/presentation/widget/profile_section.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class BuildProfileHeader extends StatelessWidget {
-  const BuildProfileHeader({super.key});
+  const BuildProfileHeader({
+    super.key,
+    required this.fullName,
+    required this.email,
+    this.professionalTitle,
+    required this.onEdit,
+  });
+
+  final String fullName;
+  final String email;
+  final String? professionalTitle;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -12,9 +24,9 @@ class BuildProfileHeader extends StatelessWidget {
       title: 'Your profile',
       child: Column(
         children: [
-          const Row(
+          Row(
             children: [
-              CircleAvatar(
+              const CircleAvatar(
                 radius: 34,
                 backgroundColor: Color(0xFFE9F0FF),
                 child: Icon(
@@ -23,24 +35,38 @@ class BuildProfileHeader extends StatelessWidget {
                   color: Color(0xFF2563EB),
                 ),
               ),
-              SizedBox(width: 16),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Mohamed Slama',
-                      style: TextStyle(
+                      fullName.isEmpty ? 'No name provided' : fullName,
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: Color(0xFF172033),
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
-                      'mohamed@example.com',
-                      style: TextStyle(fontSize: 13, color: Color(0xFF718096)),
+                      email,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF718096),
+                      ),
                     ),
+                    if (professionalTitle != null &&
+                        professionalTitle!.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        professionalTitle!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF718096),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -50,7 +76,7 @@ class BuildProfileHeader extends StatelessWidget {
           Align(
             alignment: Alignment.centerRight,
             child: OutlinedButton.icon(
-              onPressed: () => context.pushNamed(RouteName.editProfilePageName),
+              onPressed: onEdit,
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF2563EB),
                 side: const BorderSide(color: Color(0xFFD8E3F8)),
