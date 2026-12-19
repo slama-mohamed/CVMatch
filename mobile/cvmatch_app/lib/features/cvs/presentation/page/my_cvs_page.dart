@@ -1,3 +1,5 @@
+import 'package:cvmatch_app/features/cvs/presentation/widget/build_empty_state.dart';
+import 'package:cvmatch_app/features/cvs/presentation/widget/refresh_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 
@@ -186,122 +188,18 @@ class _MyCvsPageState extends State<MyCvsPage> {
           final cvs = snapshot.data ?? [];
 
           if (cvs.isEmpty) {
-            return _buildEmptyState();
+            return const BuildEmptyState();
           }
 
-          return RefreshIndicator(
+          return RefreshIndicatorWidget(
+            cvs: cvs,
             onRefresh: _refreshCvs,
-            color: _blue,
-            child: ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                Text(
-                  '${cvs.length} CV${cvs.length > 1 ? 's' : ''} saved',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: _darkText,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ...cvs.map(_buildCvCard),
-                const SizedBox(height: 80),
-              ],
-            ),
           );
         },
       ),
     );
   }
 
-  Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 85,
-              height: 85,
-              decoration: BoxDecoration(
-                color: const Color(0xFFE9F0FF),
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: const Icon(
-                Icons.description_outlined,
-                color: _blue,
-                size: 42,
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'No CVs yet',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: _darkText,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Upload your first CV to start analyzing job offers.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: _mutedText, fontSize: 14),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
-  Widget _buildCvCard(CvModel cv) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE8EDF5)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE9F0FF),
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: const Icon(Icons.picture_as_pdf_outlined, color: _blue),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  cv.fileName,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: _darkText,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  cv.uploadedAt != null
-                      ? 'Uploaded ${cv.uploadedAt!.day}/${cv.uploadedAt!.month}/${cv.uploadedAt!.year}'
-                      : 'Upload date unavailable',
-                  style: const TextStyle(fontSize: 12, color: _mutedText),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+
 }

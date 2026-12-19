@@ -1,7 +1,8 @@
 
-import 'package:cvmatch_app/features/cvs/presentation/page/my_cvs_page.dart';
-import 'package:cvmatch_app/features/profile/presentation/widget/profile_section.dart';
+import 'package:cvmatch_app/core/constants/route_name.dart';
 import 'package:flutter/material.dart';
+import 'package:cvmatch_app/features/profile/presentation/widget/profile_section.dart';
+import 'package:go_router/go_router.dart';
 
 const Color _blue = Color(0xFF2563EB);
 const Color _mutedText = Color(0xFF718096);
@@ -9,12 +10,8 @@ const Color _mutedText = Color(0xFF718096);
 class BuildMyCv extends StatelessWidget {
   const BuildMyCv({super.key});
 
-  void _showComingSoon(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature coming soon!'),
-      ),
-    );
+  void _openMyCvs(BuildContext context) {
+    GoRouter.of(context).pushNamed(RouteName.myCvsPage);
   }
 
   @override
@@ -22,14 +19,7 @@ class BuildMyCv extends StatelessWidget {
     return ProfileSectionCard(
       title: 'My CVs',
       trailing: TextButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const MyCvsPage(),
-            ),
-          );
-        },
+        onPressed: () => _openMyCvs(context),
         child: const Text('View all'),
       ),
       child: Column(
@@ -55,7 +45,7 @@ class BuildMyCv extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '2 CVs saved',
+                      'My CVs',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -79,7 +69,7 @@ class BuildMyCv extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () => _showComingSoon(context, 'Adding a CV'),
+              onPressed: () => _openMyCvs(context),
               icon: const Icon(Icons.add_rounded),
               label: const Text('Add a new CV'),
               style: OutlinedButton.styleFrom(
