@@ -1,0 +1,14 @@
+Data Scientist - NLP
+
+We are looking for a Data Scientist to build NLP models for our recruitment platform.
+
+Requirements:
+- 3+ years of experience in machine learning
+- Strong Python skills (Pandas, NumPy, Scikit-learn)
+- Experience with NLP and LLMs (Hugging Face, LangChain)
+- Good SQL skills
+- Experience with Docker
+
+Nice to have:
+- AWS or Azure
+- PyTorch
