@@ -4,7 +4,7 @@ import re
 from datetime import date
 
 from .skills_db import IMPLIES, SKILLS
-from .text_utils import clean, normalize
+from .text_utils import clean, normalize, strip_accents
 
 
 # ---------------------------------------------------------------------------
@@ -34,15 +34,15 @@ def _compile() -> list[tuple[re.Pattern, str, bool]]:
 _PATTERNS = _compile()
 
 
-def extract_skills(text: str) -> list[str]:
-    """Return canonical skill names found in the text, in order of first appearance.
+def _matches(text: str) -> list[tuple[int, int, str]]:
+    """Non-overlapping dictionary matches (start, end, skill) on already-cleaned text.
 
     When matches overlap ("react native" contains "react"), only the longest one is kept.
     """
-    if not text:
-        return []
-    original = clean(text)          # accents removed, case kept, same length as `lower`
-    lower = original.lower()
+    original = text
+    lower = text.lower()
+    if len(lower) != len(original):  # rare Unicode case: fall back to a same-length lowercase
+        lower = "".join(c.lower() if len(c.lower()) == 1 else c for c in original)
     found: list[tuple[int, int, str]] = []
     for pattern, skill, case_sensitive in _PATTERNS:
         target = original if case_sensitive else lower
@@ -50,17 +50,26 @@ def extract_skills(text: str) -> list[str]:
             found.append((m.start(), m.end(), skill))
 
     found.sort(key=lambda f: (-(f[1] - f[0]), f[0]))  # longest first
-    taken: list[tuple[int, int]] = []
-    kept: list[tuple[int, str]] = []
+    kept: list[tuple[int, int, str]] = []
     for start, end, skill in found:
-        if any(start < t_end and end > t_start for t_start, t_end in taken):
+        if any(start < k_end and end > k_start for k_start, k_end, _ in kept):
             continue
-        taken.append((start, end))
-        kept.append((start, skill))
-
+        kept.append((start, end, skill))
     kept.sort()
+    return kept
+
+
+def skill_spans(text: str) -> list[tuple[int, int]]:
+    """Character spans of dictionary skills in `text` (text must already be clean())."""
+    return [(start, end) for start, end, _ in _matches(text)]
+
+
+def extract_skills(text: str) -> list[str]:
+    """Return canonical skill names found in the text, in order of first appearance."""
+    if not text:
+        return []
     result: list[str] = []
-    for _, skill in kept:
+    for _, _, skill in _matches(clean(text)):
         if skill not in result:
             result.append(skill)
     return result
@@ -110,8 +119,12 @@ SECTION_HEADERS: dict[str, list[str]] = {
 
 
 def _header_of(line: str) -> str | None:
-    stripped = re.sub(r"[^a-z' ]", " ", line.lower())
+    if ":" in line and line.split(":", 1)[1].strip():
+        return None  # "Outils : Git, Postman" is content, not a section heading
+    stripped = re.sub(r"[^a-z' ]", " ", strip_accents(line).lower())
     stripped = re.sub(r"\s+", " ", stripped).strip()
+    if re.fullmatch(r"(?:[a-z] )+[a-z]", stripped):  # spaced letters: "C O M P E T E N C E S"
+        stripped = stripped.replace(" ", "")
     if not stripped or len(stripped) > 45 or len(stripped.split()) > 5:
         return None
     for section, headers in SECTION_HEADERS.items():
@@ -121,11 +134,15 @@ def _header_of(line: str) -> str | None:
     return None
 
 
-def split_sections(text: str) -> dict[str, str]:
-    """Split a CV into {section_name: text}. Text before the first header goes to 'header'."""
+def split_sections(text: str, keep_case: bool = False) -> dict[str, str]:
+    """Split a CV into {section_name: text}. Text before the first header goes to 'header'.
+
+    Text is accent-free and lowercase, unless keep_case=True (used to read skill names).
+    """
     sections: dict[str, list[str]] = {"header": []}
     current = "header"
-    for line in normalize(text).split("\n"):
+    source = clean(text) if keep_case else normalize(text)
+    for line in source.split("\n"):
         section = _header_of(line)
         if section:
             current = section
