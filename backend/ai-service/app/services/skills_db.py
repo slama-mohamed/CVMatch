@@ -116,6 +116,12 @@ SKILLS: dict[str, tuple[str, list[str], list[str]]] = {
     "Cloud": ("devops", ["cloud computing", "cloud"], []),
     "DevOps": ("devops", ["devops"], []),
     "Jira": ("tools", ["jira"], []),
+    "Confluence": ("tools", ["confluence"], []),
+    "Trello": ("tools", ["trello"], []),
+    "Notion": ("tools", ["notion.so"], ["Notion"]),
+    "Slack": ("tools", ["slack"], []),
+    "Asana": ("tools", ["asana"], []),
+    "Microsoft Project": ("tools", ["ms project", "microsoft project"], []),
     "Postman": ("tools", ["postman"], []),
     "Figma": ("tools", ["figma"], []),
     "Excel": ("tools", ["excel", "microsoft excel", "ms excel"], []),
@@ -200,7 +206,266 @@ SKILLS: dict[str, tuple[str, list[str], list[str]]] = {
     "German": ("languages", ["german", "allemand"], []),
     "Spanish": ("languages", ["spanish", "espagnol"], []),
     "Italian": ("languages", ["italian", "italien"], []),
+    "Portuguese": ("languages", ["portuguese", "portugais"], []),
+    "Chinese": ("languages", ["chinese", "chinois", "mandarin"], []),
+    "Japanese": ("languages", ["japanese", "japonais"], []),
+    "Russian": ("languages", ["russian", "russe"], []),
+    "Turkish": ("languages", ["turkish", "turc"], []),
 }
+
+# ---------------------------------------------------------------------------
+# Extended dictionary: more IT, plus design, engineering and business skills.
+# ---------------------------------------------------------------------------
+SKILLS.update({
+    # ---- Programming ----
+    "Perl": ("programming", ["perl"], []),
+    "Lua": ("programming", ["lua"], []),
+    "Haskell": ("programming", ["haskell"], []),
+    "Elixir": ("programming", ["elixir"], []),
+    "Clojure": ("programming", ["clojure"], []),
+    "Objective-C": ("programming", ["objective-c", "objective c"], []),
+    "Assembly": ("programming", ["assembleur", "assembly language", "langage assembleur"], []),
+    "COBOL": ("programming", ["cobol"], []),
+    "Fortran": ("programming", ["fortran"], []),
+    "VBA": ("programming", ["vba", "excel vba", "macros vba"], []),
+    "Visual Basic": ("programming", ["visual basic", "vb.net"], []),
+    "PowerShell": ("programming", ["powershell"], []),
+    "Solidity": ("programming", ["solidity"], []),
+    "Groovy": ("programming", ["groovy"], []),
+    "Julia": ("programming", ["julia lang", "langage julia"], []),
+    "Prolog": ("programming", ["prolog"], []),
+    "Algorithms": ("programming", ["algorithmique", "algorithms", "algorithmics", "data structures",
+                                   "structures de donnees", "algorithmes"], []),
+
+    # ---- Web ----
+    "Svelte": ("web", ["svelte", "sveltekit"], []),
+    "Nuxt.js": ("web", ["nuxt", "nuxt.js", "nuxtjs"], []),
+    "Three.js": ("web", ["three.js", "threejs"], []),
+    "D3.js": ("web", ["d3.js", "d3js"], []),
+    "Webpack": ("web", ["webpack"], []),
+    "Vite": ("web", ["vitejs", "vite.js"], []),
+    "Material UI": ("web", ["material ui", "material-ui", "mui", "material design"], []),
+    "Responsive Design": ("web", ["responsive design", "responsive web design", "design responsive"], []),
+    "Web Accessibility": ("web", ["accessibilite web", "web accessibility", "wcag"], []),
+    "Thymeleaf": ("web", ["thymeleaf"], []),
+    "JSP": ("web", ["jsp", "servlets", "servlet", "jsf"], []),
+    "Blazor": ("web", ["blazor"], []),
+    "Drupal": ("web", ["drupal"], []),
+    "Shopify": ("web", ["shopify"], []),
+    "Magento": ("web", ["magento"], []),
+    "PrestaShop": ("web", ["prestashop"], []),
+
+    # ---- Backend ----
+    "NestJS": ("backend", ["nestjs", "nest.js"], []),
+    "Quarkus": ("backend", ["quarkus"], []),
+    "gRPC": ("backend", ["grpc"], []),
+    "WebSocket": ("backend", ["websocket", "websockets", "socket.io"], []),
+    "SOAP": ("backend", ["soap web services", "web services soap", "services web soap"], ["SOAP"]),
+    "OpenAPI": ("backend", ["openapi", "swagger"], []),
+    "Keycloak": ("backend", ["keycloak"], []),
+    "Celery": ("backend", ["celery"], []),
+    "Tomcat": ("backend", ["tomcat", "apache tomcat"], []),
+    "Prisma": ("backend", ["prisma orm"], ["Prisma"]),
+    "Sequelize": ("backend", ["sequelize"], []),
+    "Entity Framework": ("backend", ["entity framework", "ef core"], []),
+    "Supabase": ("backend", ["supabase"], []),
+    "Serverless": ("backend", ["serverless"], []),
+
+    # ---- Mobile / games ----
+    "Expo": ("mobile", ["expo go", "expo sdk"], ["Expo"]),
+    "Bloc": ("mobile", ["flutter bloc", "flutter_bloc", "bloc pattern"], ["BLoC"]),
+    "Riverpod": ("mobile", ["riverpod"], []),
+    "GetX": ("mobile", ["getx"], []),
+    "Unity": ("mobile", ["unity3d", "unity 3d", "unity engine"], ["Unity"]),
+    "Unreal Engine": ("mobile", ["unreal engine", "unreal engine 5", "ue5"], []),
+
+    # ---- Databases ----
+    "MariaDB": ("database", ["mariadb"], []),
+    "DynamoDB": ("database", ["dynamodb"], []),
+    "Neo4j": ("database", ["neo4j"], []),
+    "Snowflake": ("database", ["snowflake"], []),
+    "BigQuery": ("database", ["bigquery", "big query"], []),
+    "Data Modeling": ("database", ["data modeling", "data modelling", "modelisation des donnees",
+                                   "modelisation de donnees"], []),
+
+    # ---- DevOps / cloud / QA ----
+    "Helm": ("devops", ["helm charts", "helm chart"], ["Helm"]),
+    "Prometheus": ("devops", ["prometheus"], []),
+    "Grafana": ("devops", ["grafana"], []),
+    "ELK Stack": ("devops", ["elk stack", "elastic stack", "kibana", "logstash"], ["ELK"]),
+    "SonarQube": ("devops", ["sonarqube", "sonar"], []),
+    "Argo CD": ("devops", ["argocd", "argo cd"], []),
+    "OpenShift": ("devops", ["openshift"], []),
+    "Bitbucket": ("devops", ["bitbucket"], []),
+    "SVN": ("devops", ["svn", "subversion"], []),
+    "Azure DevOps": ("devops", ["azure devops"], []),
+    "AWS EC2": ("devops", ["aws ec2", "amazon ec2"], ["EC2"]),
+    "AWS S3": ("devops", ["aws s3", "amazon s3"], ["S3"]),
+    "AWS Lambda": ("devops", ["aws lambda", "lambda functions"], []),
+    "Heroku": ("devops", ["heroku"], []),
+    "Vercel": ("devops", ["vercel"], []),
+    "Netlify": ("devops", ["netlify"], []),
+    "VMware": ("devops", ["vmware", "vsphere"], []),
+    "Windows Server": ("devops", ["windows server"], []),
+    "Active Directory": ("devops", ["active directory"], []),
+    "Virtualization": ("devops", ["virtualisation", "virtualization"], []),
+    "Cisco": ("devops", ["cisco", "ccna", "ccnp"], []),
+    "Software Testing": ("devops", ["software testing", "test logiciel", "tests logiciels", "quality assurance",
+                                    "assurance qualite logicielle", "tests fonctionnels", "functional testing",
+                                    "integration testing", "tests d'integration"], ["QA"]),
+    "Selenium": ("devops", ["selenium"], []),
+    "Cypress": ("devops", ["cypress"], []),
+    "Playwright": ("devops", ["playwright"], []),
+    "JMeter": ("devops", ["jmeter"], []),
+    "Cucumber": ("devops", ["cucumber", "gherkin"], []),
+
+    # ---- Data / AI ----
+    "XGBoost": ("data_ai", ["xgboost", "lightgbm", "catboost"], []),
+    "Transformers": ("data_ai", ["transformers", "transformer models"], ["BERT"]),
+    "Prompt Engineering": ("data_ai", ["prompt engineering", "ingenierie de prompt", "ingenierie des prompts"], []),
+    "OpenAI API": ("data_ai", ["openai api", "api openai", "chatgpt api"], []),
+    "MLOps": ("data_ai", ["mlops"], []),
+    "MLflow": ("data_ai", ["mlflow"], []),
+    "Apache Airflow": ("data_ai", ["airflow", "apache airflow"], []),
+    "dbt": ("data_ai", ["data build tool"], ["dbt"]),
+    "Data Engineering": ("data_ai", ["data engineering", "ingenierie des donnees", "data pipelines",
+                                     "pipelines de donnees"], []),
+    "Data Warehouse": ("data_ai", ["data warehouse", "datawarehouse", "entrepot de donnees",
+                                   "entrepots de donnees", "data warehousing"], []),
+    "Data Mining": ("data_ai", ["data mining", "fouille de donnees"], []),
+    "Reinforcement Learning": ("data_ai", ["reinforcement learning", "apprentissage par renforcement"], []),
+    "YOLO": ("data_ai", ["yolov5", "yolov8", "yolov11"], ["YOLO"]),
+    "Streamlit": ("data_ai", ["streamlit"], []),
+    "Looker Studio": ("data_ai", ["looker studio", "google data studio", "looker"], []),
+    "Qlik": ("data_ai", ["qlikview", "qlik sense", "qlik"], []),
+    "SAS": ("data_ai", ["sas programming", "sas base", "logiciel sas", "sas enterprise guide"], []),
+    "SPSS": ("data_ai", ["spss"], []),
+    "Talend": ("data_ai", ["talend"], []),
+    "DAX": ("data_ai", ["power query"], ["DAX"]),
+    "Vector Databases": ("data_ai", ["vector database", "vector databases", "base de donnees vectorielle",
+                                     "pinecone", "chromadb", "faiss", "qdrant", "weaviate"], []),
+
+    # ---- Methods / engineering practices ----
+    "Waterfall": ("methodology", ["cycle en v", "waterfall"], []),
+    "DDD": ("methodology", ["domain driven design", "domain-driven design"], ["DDD"]),
+    "SOLID": ("methodology", ["solid principles", "principes solid"], ["SOLID"]),
+    "Code Review": ("methodology", ["code review", "code reviews", "revue de code", "revues de code"], []),
+    "System Design": ("methodology", ["system design", "software architecture", "architecture logicielle"], []),
+    "ITIL": ("methodology", ["itil"], []),
+    "Lean": ("methodology", ["lean management", "lean manufacturing", "lean six sigma"], []),
+    "Six Sigma": ("methodology", ["six sigma", "6 sigma"], []),
+    "PMP": ("methodology", ["project management professional"], ["PMP"]),
+    "PRINCE2": ("methodology", ["prince2"], []),
+    "Risk Management": ("methodology", ["risk management", "gestion des risques", "management des risques"], []),
+    "Quality Management": ("methodology", ["quality management", "gestion de la qualite", "management de la qualite",
+                                           "iso 9001"], []),
+    "Penetration Testing": ("methodology", ["penetration testing", "pentest", "pentesting", "tests d'intrusion",
+                                            "test d'intrusion"], []),
+    "Embedded Systems": ("engineering", ["embedded systems", "systemes embarques", "systeme embarque",
+                                         "embedded software", "logiciel embarque", "rtos", "freertos"], []),
+    "IoT": ("engineering", ["internet of things", "internet des objets"], ["IoT", "IOT"]),
+    "Arduino": ("engineering", ["arduino"], []),
+    "Raspberry Pi": ("engineering", ["raspberry pi", "raspberry"], []),
+    "STM32": ("engineering", ["stm32"], []),
+    "Blockchain": ("engineering", ["blockchain"], []),
+    "Robotics": ("engineering", ["robotics", "robotique", "ros2"], ["ROS"]),
+
+    # ---- Design / CAD ----
+    "UX Design": ("design", ["ux design", "ux/ui", "ui/ux", "ux ui", "ui ux", "user experience",
+                             "experience utilisateur", "ux research"], []),
+    "UI Design": ("design", ["ui design", "interface design", "conception d'interfaces"], []),
+    "Wireframing": ("design", ["wireframing", "wireframes", "maquettage", "prototypage", "prototyping",
+                               "maquettes"], []),
+    "Adobe Photoshop": ("design", ["photoshop", "adobe photoshop"], []),
+    "Adobe Illustrator": ("design", ["adobe illustrator"], ["Illustrator"]),
+    "Adobe InDesign": ("design", ["indesign", "adobe indesign"], []),
+    "Adobe XD": ("design", ["adobe xd"], []),
+    "Adobe Premiere Pro": ("design", ["premiere pro", "adobe premiere"], []),
+    "After Effects": ("design", ["after effects"], []),
+    "Canva": ("design", ["canva"], []),
+    "Blender": ("design", ["blender"], []),
+    "AutoCAD": ("engineering", ["autocad"], []),
+    "SolidWorks": ("engineering", ["solidworks", "solid works"], []),
+    "CATIA": ("engineering", ["catia"], []),
+    "Revit": ("engineering", ["revit"], []),
+    "Simulink": ("engineering", ["simulink"], []),
+    "LabVIEW": ("engineering", ["labview"], []),
+    "ANSYS": ("engineering", ["ansys"], []),
+
+    # ---- Business, office, finance, marketing, HR ----
+    "Microsoft Office": ("business", ["microsoft office", "ms office", "pack office", "suite office",
+                                      "office 365", "microsoft 365"], []),
+    "Microsoft Word": ("business", ["microsoft word", "ms word"], []),
+    "PowerPoint": ("business", ["powerpoint", "power point"], []),
+    "Google Workspace": ("business", ["google workspace", "g suite", "gsuite"], []),
+    "ERP": ("business", ["erp", "progiciel de gestion integre"], []),
+    "SAP": ("business", ["sap s/4hana", "sap erp", "sap fico", "sap mm", "sap sd", "sap hana"], ["SAP"]),
+    "Odoo": ("business", ["odoo", "openerp"], []),
+    "Salesforce": ("business", ["salesforce"], []),
+    "CRM": ("business", ["crm", "gestion de la relation client", "customer relationship management"], []),
+    "HubSpot": ("business", ["hubspot"], []),
+    "Sage": ("business", ["sage 100", "sage x3", "sage comptabilite", "sage paie"], []),
+    "Accounting": ("business", ["comptabilite", "accounting", "comptabilite generale", "bookkeeping"], []),
+    "Financial Analysis": ("business", ["financial analysis", "analyse financiere", "financial modeling",
+                                       "modelisation financiere"], []),
+    "Management Control": ("business", ["controle de gestion", "management control", "budgeting",
+                                        "gestion budgetaire", "reporting financier", "financial reporting"], []),
+    "Auditing": ("business", ["audit financier", "audit interne", "internal audit", "auditing", "commissariat aux comptes"], []),
+    "Taxation": ("business", ["fiscalite", "taxation", "tax law", "droit fiscal"], []),
+    "Business Analysis": ("business", ["business analysis", "analyse metier", "business analyst",
+                                       "analyse des besoins", "requirements analysis", "cahier des charges"], []),
+    "Product Management": ("business", ["product management", "product owner", "gestion de produit",
+                                        "product manager"], []),
+    "Supply Chain": ("business", ["supply chain", "chaine logistique", "logistique", "logistics"], []),
+    "Procurement": ("business", ["procurement", "purchasing", "achats", "approvisionnement"], []),
+    "Recruitment": ("business", ["talent acquisition", "sourcing de candidats", "processus de recrutement",
+                                 "recruitment process", "charge de recrutement", "chargee de recrutement",
+                                 "recruiter", "recruteur", "recruteuse", "techniques de recrutement",
+                                 "conduite d'entretiens", "end-to-end recruitment", "recrutement et selection"], []),
+    "Payroll": ("business", ["payroll", "paie", "gestion de la paie"], []),
+    "Human Resources": ("business", ["ressources humaines", "human resources", "gestion des ressources humaines",
+                                     "grh", "sirh"], []),
+    "Digital Marketing": ("business", ["digital marketing", "marketing digital", "webmarketing", "web marketing",
+                                       "e-marketing", "marketing numerique"], []),
+    "SEO": ("business", ["seo", "referencement naturel", "search engine optimization"], []),
+    "Google Ads": ("business", ["google ads", "adwords", "google adwords"], []),
+    "Google Analytics": ("business", ["google analytics", "ga4"], []),
+    "Social Media": ("business", ["social media", "reseaux sociaux", "community management", "community manager",
+                                  "social media marketing"], []),
+    "Content Marketing": ("business", ["content marketing", "marketing de contenu", "copywriting",
+                                       "redaction web", "content creation", "creation de contenu"], []),
+    "Sales": ("business", ["sales", "techniques de vente", "prospection commerciale", "prospection",
+                           "business development", "developpement commercial", "b2b sales"], []),
+    "Negotiation": ("business", ["negotiation", "negociation", "negociation commerciale"], []),
+    "Customer Service": ("business", ["customer service", "service client", "relation client", "customer support",
+                                      "support client"], []),
+    "E-commerce": ("business", ["e-commerce", "ecommerce", "commerce electronique"], []),
+    "Microsoft Dynamics": ("business", ["microsoft dynamics", "dynamics 365", "ms dynamics"], []),
+    "Dolibarr": ("business", ["dolibarr"], []),
+    "Zoho": ("business", ["zoho", "zoho crm", "zoho books"], []),
+    "Mailchimp": ("business", ["mailchimp", "email marketing", "emailing"], []),
+    "Semrush": ("business", ["semrush"], []),
+    "Ahrefs": ("business", ["ahrefs"], []),
+    "Hootsuite": ("business", ["hootsuite"], []),
+    "Tekla Structures": ("engineering", ["tekla structures", "tekla"], []),
+    "ETABS": ("engineering", ["etabs"], []),
+    "Robot Structural Analysis": ("engineering", ["robot structural analysis", "autodesk robot", "robot structural"], []),
+    "Eurocodes": ("engineering", ["eurocodes", "eurocode"], []),
+    "Structural Analysis": ("engineering", ["calcul de structures", "calcul des structures", "structural analysis",
+                                            "dimensionnement des structures"], []),
+
+    # ---- Soft skills ----
+    "Critical Thinking": ("soft_skills", ["critical thinking", "esprit critique"], []),
+    "Stress Management": ("soft_skills", ["stress management", "gestion du stress", "resistance au stress",
+                                          "travail sous pression", "work under pressure"], []),
+    "Decision Making": ("soft_skills", ["decision making", "decision-making", "prise de decision"], []),
+    "Public Speaking": ("soft_skills", ["public speaking", "prise de parole en public", "prise de parole"], []),
+    "Mentoring": ("soft_skills", ["mentoring", "mentorat", "coaching"], []),
+    "Synthesis": ("soft_skills", ["esprit de synthese", "capacite de synthese", "sens de la synthese"], []),
+    "Curiosity": ("soft_skills", ["curiosite", "curiosity", "curieux", "curieuse"], []),
+    "Initiative": ("soft_skills", ["force de proposition", "sens de l'initiative", "proactive", "proactif",
+                                   "proactivite", "proactivity"], []),
+})
 
 # "Knowing A means you know B": if a job asks for B and the CV only lists A,
 # B counts as matched (with a little less credit, and a tip to name B explicitly).
@@ -232,6 +497,33 @@ IMPLIES: dict[str, list[str]] = {
     "Scrum": ["Agile"], "Kanban": ["Agile"], "TDD": ["Unit Testing"],
     "Apache Spark": ["Big Data"], "Hadoop": ["Big Data"],
     "Power BI": ["Data Visualization"], "Tableau": ["Data Visualization"], "Matplotlib": ["Data Visualization"],
+    "Svelte": ["JavaScript"], "Nuxt.js": ["Vue.js", "JavaScript"], "Three.js": ["JavaScript"],
+    "D3.js": ["JavaScript", "Data Visualization"], "NestJS": ["Node.js", "TypeScript"],
+    "Quarkus": ["Java"], "Thymeleaf": ["Spring"], "JSP": ["Java"], "Groovy": ["Java"],
+    "Entity Framework": [".NET"], "Blazor": [".NET", "C#"], "Unity": ["C#"],
+    "Expo": ["React Native"], "Bloc": ["Flutter"], "Riverpod": ["Flutter"], "GetX": ["Flutter"],
+    "MariaDB": ["SQL"], "Snowflake": ["SQL"], "BigQuery": ["SQL"], "DynamoDB": ["NoSQL"], "Neo4j": ["NoSQL"],
+    "Helm": ["Kubernetes"], "OpenShift": ["Kubernetes"], "Argo CD": ["CI/CD", "Kubernetes"],
+    "Azure DevOps": ["CI/CD", "Azure"], "Bitbucket": ["Git"],
+    "AWS EC2": ["AWS"], "AWS S3": ["AWS"], "AWS Lambda": ["AWS", "Serverless"],
+    "Selenium": ["Software Testing"], "Cypress": ["Software Testing"], "Playwright": ["Software Testing"],
+    "JMeter": ["Software Testing"], "Cucumber": ["Software Testing"], "Unit Testing": ["Software Testing"],
+    "XGBoost": ["Machine Learning"], "Transformers": ["NLP", "Deep Learning"],
+    "Prompt Engineering": ["LLM"], "OpenAI API": ["LLM"], "MLflow": ["MLOps"], "MLOps": ["Machine Learning"],
+    "Streamlit": ["Python"], "YOLO": ["Computer Vision", "Deep Learning"],
+    "Reinforcement Learning": ["Machine Learning"], "Talend": ["ETL"], "Apache Airflow": ["Data Engineering"],
+    "Looker Studio": ["Data Visualization"], "Qlik": ["Data Visualization"], "DAX": ["Power BI"],
+    "Arduino": ["Embedded Systems"], "STM32": ["Embedded Systems"], "Raspberry Pi": ["IoT"],
+    "Excel": ["Microsoft Office"], "Microsoft Word": ["Microsoft Office"], "PowerPoint": ["Microsoft Office"],
+    "VBA": ["Excel"], "SAP": ["ERP"], "Odoo": ["ERP"], "Salesforce": ["CRM"], "HubSpot": ["CRM"],
+    "SEO": ["Digital Marketing"], "Google Ads": ["Digital Marketing"], "Google Analytics": ["Digital Marketing"],
+    "Social Media": ["Digital Marketing"], "Payroll": ["Human Resources"], "Recruitment": ["Human Resources"],
+    "Adobe XD": ["UI Design"], "Figma": ["UI Design"], "PMP": ["Project Management"],
+    "PRINCE2": ["Project Management"], "Penetration Testing": ["Cybersecurity"],
+    "Microsoft Project": ["Project Management"], "Microsoft Dynamics": ["ERP"], "Dolibarr": ["ERP"],
+    "Mailchimp": ["Digital Marketing"], "Semrush": ["SEO"], "Ahrefs": ["SEO"], "Hootsuite": ["Social Media"],
+    "Robot Structural Analysis": ["Structural Analysis"], "ETABS": ["Structural Analysis"],
+    "Tekla Structures": ["Structural Analysis"],
 }
 
 CATEGORY_LABELS = {
@@ -246,8 +538,79 @@ CATEGORY_LABELS = {
     "methodology": {"en": "Methods & practices", "fr": "Méthodes et pratiques"},
     "soft_skills": {"en": "Soft skills", "fr": "Savoir-être"},
     "languages": {"en": "Languages", "fr": "Langues"},
+    "design": {"en": "Design", "fr": "Design"},
+    "engineering": {"en": "Engineering", "fr": "Ingénierie"},
+    "business": {"en": "Business & management", "fr": "Gestion et business"},
+    "other": {"en": "Other skills", "fr": "Autres compétences"},
 }
 
 
 def category_of(skill: str) -> str:
-    return SKILLS[skill][0]
+    """Category of a dictionary skill; 'other' for skills detected outside the dictionary."""
+    entry = SKILLS.get(skill)
+    return entry[0] if entry else "other"
+
+
+# ---------------------------------------------------------------------------
+# custom_skills.json: add skills without touching the code.
+# ---------------------------------------------------------------------------
+import json as _json  # noqa: E402
+import logging as _logging  # noqa: E402
+import unicodedata as _unicodedata  # noqa: E402
+from pathlib import Path as _Path  # noqa: E402
+
+CUSTOM_SKILLS_FILE = _Path(__file__).resolve().parents[2] / "custom_skills.json"
+_log = _logging.getLogger("cvmatch.skills")
+
+
+def _plain(text: str) -> str:
+    decomposed = _unicodedata.normalize("NFKD", text)
+    return "".join(c for c in decomposed if not _unicodedata.combining(c)).lower().strip()
+
+
+def load_custom_skills(path: _Path = CUSTOM_SKILLS_FILE) -> int:
+    """Merge skills from custom_skills.json into SKILLS / IMPLIES. Returns how many were loaded.
+
+    Format:
+    {
+      "Odoo Studio": {"category": "business", "aliases": ["odoo studio"], "implies": ["Odoo"]},
+      "Go": {"aliases": ["golang"], "case_sensitive": ["Go"]}
+    }
+    Aliases may contain accents and capitals; they are normalized automatically.
+    """
+    if not path.is_file():
+        return 0
+    try:
+        data = _json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        _log.error("custom_skills.json ignored: %s", exc)
+        return 0
+    if not isinstance(data, dict):
+        _log.error("custom_skills.json ignored: the top level must be an object {}.")
+        return 0
+    count = 0
+    for name, spec in data.items():
+        if name.startswith("_") or not isinstance(spec, dict):
+            continue  # keys starting with _ are comments
+        category = spec.get("category", "other")
+        if category not in CATEGORY_LABELS:
+            category = "other"
+        aliases = [_plain(a) for a in spec.get("aliases", []) if isinstance(a, str) and a.strip()]
+        if _plain(name) not in aliases:
+            aliases.append(_plain(name))
+        case_sensitive = [a for a in spec.get("case_sensitive", []) if isinstance(a, str) and a.strip()]
+        if name in SKILLS:  # extend an existing skill
+            old_cat, old_aliases, old_cs = SKILLS[name]
+            SKILLS[name] = (old_cat if "category" not in spec else category,
+                            sorted(set(old_aliases) | set(aliases)), sorted(set(old_cs) | set(case_sensitive)))
+        else:
+            SKILLS[name] = (category, aliases, case_sensitive)
+        implies = [i for i in spec.get("implies", []) if isinstance(i, str)]
+        if implies:
+            IMPLIES[name] = sorted(set(IMPLIES.get(name, [])) | set(implies))
+        count += 1
+    _log.info("Loaded %d custom skill(s) from %s", count, path.name)
+    return count
+
+
+load_custom_skills()
