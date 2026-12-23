@@ -1,0 +1,116 @@
+"""Glue code: CV analysis, job analysis and full matching, returning plain dicts for the API."""
+
+from .job_analyzer import JobAnalysis, analyze_job
+from .llm_client import llm_available, llm_recommendations
+from .matcher import match
+from .recommender import build_recommendations
+from .skill_extractor import estimate_cv_experience, extract_contact, extract_skills, split_sections
+from .skills_db import CATEGORY_LABELS, category_of
+from .text_utils import detect_language, word_count
+
+
+def _skills_payload(skills: list[str], lang: str) -> list[dict]:
+    return [{"name": s, "category": category_of(s), "category_label": CATEGORY_LABELS[category_of(s)][lang]}
+            for s in skills]
+
+
+def _by_category(skills: list[str]) -> dict[str, list[str]]:
+    grouped: dict[str, list[str]] = {}
+    for s in skills:
+        grouped.setdefault(category_of(s), []).append(s)
+    return grouped
+
+
+def resolve_lang(requested: str | None, fallback: str) -> str:
+    if requested and requested.lower() in {"fr", "en"}:
+        return requested.lower()
+    return fallback
+
+
+def analyze_cv_text(text: str, lang: str | None = None) -> dict:
+    language = detect_language(text)
+    out_lang = resolve_lang(lang, language)
+    skills = extract_skills(text)
+    sections = split_sections(text)
+    years, method = estimate_cv_experience(text)
+    return {
+        "language": language,
+        "word_count": word_count(text),
+        "skills": _skills_payload(skills, out_lang),
+        "skills_by_category": _by_category(skills),
+        "experience_years": years,
+        "experience_method": method,
+        "contact": extract_contact(text),
+        "sections_found": [s for s in sections if s != "header" and sections[s]],
+    }
+
+
+def job_payload(job: JobAnalysis, lang: str) -> dict:
+    return {
+        "title": job.title,
+        "language": job.language,
+        "word_count": job.word_count,
+        "required_skills": _skills_payload(job.required_skills, lang),
+        "nice_to_have_skills": _skills_payload(job.nice_to_have_skills, lang),
+        "min_experience_years": job.min_experience_years,
+        "seniority": job.seniority,
+        "education_level": job.education_level,
+    }
+
+
+def analyze_job_text(text: str, lang: str | None = None) -> dict:
+    job = analyze_job(text)
+    return job_payload(job, resolve_lang(lang, job.language))
+
+
+def run_match(cv_text: str, job_text: str, lang: str | None = None, use_llm: bool = True) -> dict:
+    job = analyze_job(job_text)
+    out_lang = resolve_lang(lang, job.language)
+
+    cv_language = detect_language(cv_text)
+    cv_skills = extract_skills(cv_text)
+    sections = split_sections(cv_text)
+    contact = extract_contact(cv_text)
+    cv_years, years_method = estimate_cv_experience(cv_text)
+
+    result = match(cv_text, cv_skills, cv_years, job_text, job, out_lang)
+    rule_recs = build_recommendations(cv_text, cv_language, sections, contact, cv_years, job, result, out_lang)
+
+    warnings = list(result.warnings)
+    llm_recs, llm_error = ([], None)
+    if use_llm:
+        llm_recs, llm_error = llm_recommendations(cv_text, job_text, job, result, out_lang)
+    if llm_error:
+        warnings.append(llm_error)
+
+    return {
+        "score": result.score,
+        "level": result.level,
+        "language": out_lang,
+        "breakdown": result.components,
+        "matched_skills": [
+            {"name": m.name, "category": m.category, "importance": m.importance,
+             "match_type": m.status, "via": m.via}
+            for m in result.matched
+        ],
+        "missing_skills": [
+            {"name": m.name, "category": m.category, "importance": m.importance}
+            for m in result.missing
+        ],
+        "extra_skills": result.extra_skills,
+        "cv": {
+            "language": cv_language,
+            "word_count": word_count(cv_text),
+            "skills": _skills_payload(cv_skills, out_lang),
+            "experience_years": cv_years,
+            "experience_method": years_method,
+            "contact": contact,
+            "sections_found": [s for s in sections if s != "header" and sections[s]],
+        },
+        "job": job_payload(job, out_lang),
+        "recommendations": [r.to_dict() for r in llm_recs + rule_recs],
+        "llm_used": bool(llm_recs),
+        "llm_enabled": llm_available(),
+        "text_similarity_raw": result.text_similarity_raw,
+        "warnings": warnings,
+    }
