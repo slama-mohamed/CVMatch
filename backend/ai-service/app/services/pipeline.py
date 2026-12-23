@@ -6,7 +6,8 @@ from .matcher import match
 from .recommender import build_recommendations
 from .skill_extractor import estimate_cv_experience, extract_contact, extract_skills, split_sections
 from .skills_db import CATEGORY_LABELS, category_of
-from .text_utils import detect_language, word_count
+from .term_extractor import extract_unknown_terms
+from .text_utils import detect_language, normalize, word_count
 
 
 def _skills_payload(skills: list[str], lang: str) -> list[dict]:
@@ -21,6 +22,19 @@ def _by_category(skills: list[str]) -> dict[str, list[str]]:
     return grouped
 
 
+def cv_skills_from_text(text: str) -> list[str]:
+    """Dictionary skills from the whole CV + unknown skill names listed in its skills section."""
+    skills = extract_skills(text)
+    known = {normalize(s) for s in skills}
+    known_words = " " + " ".join(known) + " "
+    for term in extract_unknown_terms(split_sections(text, keep_case=True).get("skills", "")):
+        # Skip pieces of skills already found ("Robot" when "Robot Structural Analysis" is known).
+        if normalize(term) not in known and f" {normalize(term)} " not in known_words:
+            known.add(normalize(term))
+            skills.append(term)
+    return skills
+
+
 def resolve_lang(requested: str | None, fallback: str) -> str:
     if requested and requested.lower() in {"fr", "en"}:
         return requested.lower()
@@ -30,7 +44,7 @@ def resolve_lang(requested: str | None, fallback: str) -> str:
 def analyze_cv_text(text: str, lang: str | None = None) -> dict:
     language = detect_language(text)
     out_lang = resolve_lang(lang, language)
-    skills = extract_skills(text)
+    skills = cv_skills_from_text(text)
     sections = split_sections(text)
     years, method = estimate_cv_experience(text)
     return {
@@ -68,7 +82,7 @@ def run_match(cv_text: str, job_text: str, lang: str | None = None, use_llm: boo
     out_lang = resolve_lang(lang, job.language)
 
     cv_language = detect_language(cv_text)
-    cv_skills = extract_skills(cv_text)
+    cv_skills = cv_skills_from_text(cv_text)
     sections = split_sections(cv_text)
     contact = extract_contact(cv_text)
     cv_years, years_method = estimate_cv_experience(cv_text)
