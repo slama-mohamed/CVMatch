@@ -1,0 +1,17 @@
+Consultant Fonctionnel ERP Odoo (H/F)
+Lieu : Sfax
+Type de contrat : CDI
+Notre société, éditeur de solutions de gestion, recherche un consultant pour accompagner nos clients PME.
+Missions :
+- Analyser les besoins des clients et rédiger les cahiers des charges
+- Paramétrer les modules Ventes, Achats, Stock et Comptabilité
+- Former les utilisateurs finaux
+Profil recherché :
+- Bac+5 en informatique de gestion ou équivalent
+- 3 ans d'expérience minimum sur Odoo
+- Maîtrise de Dolibarr et de Zoho Books
+- Bonne connaissance de la comptabilité et de PostgreSQL
+- Outils : Jira, Confluence, Notion
+Atouts :
+- Python, XML
+- Certification Odoo Functional

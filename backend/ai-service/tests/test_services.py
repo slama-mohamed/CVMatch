@@ -191,3 +191,88 @@ def test_offer_pasted_as_one_line_gives_same_result():
     assert flat.required_skills == normal.required_skills
     assert set(flat.nice_to_have_skills) == set(normal.nice_to_have_skills)
     assert flat.min_experience_years == normal.min_experience_years
+
+
+# ---------- real-world robustness: columns, unknown skills, custom skills ----------
+
+from pathlib import Path  # noqa: E402
+
+from app.services import skills_db  # noqa: E402
+from app.services.pdf_extractor import extract_pdf_text  # noqa: E402
+from app.services.pipeline import cv_skills_from_text  # noqa: E402
+from app.services.term_extractor import extract_unknown_terms, find_in_text  # noqa: E402
+
+SAMPLES = Path(__file__).resolve().parent.parent / "samples"
+
+
+def test_two_column_cv_is_read_column_by_column():
+    text = extract_pdf_text((SAMPLES / "cv_civil_two_columns.pdf").read_bytes()).text
+    sections = split_sections(text)
+    assert "structa" in sections["experience"]
+    assert "francais" not in sections["experience"]        # sidebar not mixed into the main column
+    assert "autocad" in sections["skills"]
+    assert "Robot Structural Analysis" in extract_skills(text)  # name wrapped over two lines
+
+
+def test_spaced_section_header():
+    assert "skills" in split_sections("Name\nC O M P E T E N C E S\nPython, Java")
+
+
+def test_unknown_terms_found_and_noise_ignored():
+    assert extract_unknown_terms("Outils : Git, Anaplan, Postman") == ["Anaplan"]
+    assert extract_unknown_terms("- Docker, AWS, Terraform, Pulumi") == ["Pulumi"]
+    assert extract_unknown_terms("Maîtrise de Odoo et du BAEL") == ["BAEL"]
+    assert extract_unknown_terms("Experience with Kafka Streams and Snowflake") == []
+    for noise in ["Lieu : Tunis", "Type de contrat : CDI", "Hobbies : Football, Lecture",
+                  "- Plan and run campaigns on LinkedIn, Meta and Google Ads"[:30],
+                  "Vous travaillerez avec nos équipes Produit, Design et Data",
+                  "- Concevoir et développer des applications mobiles"]:
+        assert extract_unknown_terms(noise) == [], noise
+
+
+def test_unknown_job_skill_is_matched_in_cv():
+    job = analyze_job("DevOps Engineer\nRequirements:\n- Docker, Kubernetes, Pulumi\n- 2 years of experience")
+    assert "Pulumi" in job.required_skills
+    cv = "DevOps engineer. Skills: Docker, Kubernetes, pulumi. 2021 - 2024"
+    result = match(cv, extract_skills(cv), 3, "", job, "en")
+    pulumi = next(s for s in result.skills if s.name == "Pulumi")
+    assert pulumi.status == "exact" and pulumi.category == "other"
+    cv2 = "Developer. Skills: Docker"
+    assert next(s for s in match(cv2, extract_skills(cv2), 3, "", job, "en").skills
+                if s.name == "Pulumi").status == "missing"
+
+
+def test_find_in_text_ignores_case_accents_and_line_breaks():
+    assert find_in_text("Robot Structural Analysis", "robot\nstructural-analysis")
+    assert not find_in_text("Notion", "notions de base")
+
+
+def test_cv_unknown_skills_come_from_skills_section_only():
+    cv = "Jean Dupont\nCOMPETENCES\nOutils : Git, Anaplan\nCENTRES D'INTERET\nFootball, Echecs, Voyage"
+    skills = cv_skills_from_text(cv)
+    assert "Anaplan" in skills and "Football" not in skills and "Echecs" not in skills
+
+
+def test_other_field_offers():
+    civil = analyze_job((SAMPLES / "job_fr_civil_structure.txt").read_text(encoding="utf-8"))
+    assert {"AutoCAD", "Revit", "Tekla Structures", "BAEL"} <= set(civil.required_skills)
+    assert set(civil.nice_to_have_skills) == {"ETABS", "SAFE"}
+    mkt = analyze_job((SAMPLES / "job_en_digital_marketing.txt").read_text(encoding="utf-8"))
+    assert {"Google Ads", "HubSpot", "Semrush", "Ahrefs", "Canva"} <= set(mkt.required_skills)
+    assert "Plan" not in mkt.required_skills
+    erp = analyze_job((SAMPLES / "job_fr_erp_odoo.txt").read_text(encoding="utf-8"))
+    assert {"Odoo", "Dolibarr", "Zoho"} <= set(erp.required_skills)
+    assert "Tunis" not in erp.required_skills and "Sfax" not in erp.required_skills
+
+
+def test_custom_skills_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(skills_db, "SKILLS", dict(skills_db.SKILLS))
+    monkeypatch.setattr(skills_db, "IMPLIES", dict(skills_db.IMPLIES))
+    path = tmp_path / "custom_skills.json"
+    path.write_text('{"_comment": "x", "Anaplan": {"category": "business", "aliases": ["Anaplan Connect"],'
+                    ' "implies": ["ERP"]}, "Bad": "not an object"}', encoding="utf-8")
+    assert skills_db.load_custom_skills(path) == 1
+    assert skills_db.SKILLS["Anaplan"] == ("business", ["anaplan connect", "anaplan"], [])
+    assert skills_db.IMPLIES["Anaplan"] == ["ERP"]
+    path.write_text("{not json", encoding="utf-8")
+    assert skills_db.load_custom_skills(path) == 0     # a broken file is ignored, not fatal
