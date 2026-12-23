@@ -23,7 +23,7 @@ Flutter ──> Spring Boot (:8080) ──> AI service (:8000)
 
 | Tool | Version | Needed for |
 |---|---|---|
-| Python | 3.11, 3.12 or 3.13 (tested on 3.12 and 3.13) | everything |
+| Python | 3.11 to 3.14 (tested on 3.12, 3.13 and 3.14) | everything |
 | Tesseract OCR | 5.x, with French and English data | scanned PDFs only (optional) |
 
 Without Tesseract the service still works for normal (text) PDFs; scanned PDFs return a clear error.
@@ -168,6 +168,7 @@ Field notes for the Spring Boot and Flutter side:
 
 - `match_type`: `exact` (written in the CV) or `inferred` (implied by another CV skill, shown in `via`).
 - `importance`: `required` or `nice_to_have`.
+- `category`: `other` means the skill was found outside the dictionary (see section 6); show it under "Other skills".
 - `priority`: `high`, `medium` or `low`. Recommendations are sorted with LLM ones first, then by priority.
 - `source`: `rules` or `llm`.
 - `experience_years` can be `null` when the CV has no dates; the experience component is then left out of the score.
@@ -177,13 +178,22 @@ Field notes for the Spring Boot and Flutter side:
 
 ## 6. How it works
 
-1. **PDF extraction** (`pdf_extractor.py`): PyMuPDF reads the text of each page. A page with less
+1. **PDF extraction** (`pdf_extractor.py`): PyMuPDF reads the text of each page. Two-column layouts
+   (sidebar CVs) are detected and read column by column, and lines that were only cut because a column was
+   narrow are joined back ("Robot / Structural Analysis" → "Robot Structural Analysis"). A page with less
    than 40 characters is treated as scanned: it is rendered at 300 DPI and read with Tesseract (`fra+eng`).
 2. **Normalization** (`text_utils.py`): accents removed, dashes, quotes and bullets unified, lowercase.
    Language is detected by counting common French and English words.
-3. **Skill extraction** (`skill_extractor.py`, `skills_db.py`): a dictionary of about 160 skills with French and
-   English aliases, matched with word-boundary regular expressions. Short ambiguous names (Go, R, C, AI, REST)
-   are matched case-sensitively. When two matches overlap ("React Native" / "React"), the longest wins.
+3. **Skill extraction**, in two layers:
+   - **Dictionary** (`skill_extractor.py`, `skills_db.py`): about 370 skills (IT, data/AI, design, engineering,
+     business, soft skills, languages) with French and English aliases, matched with word-boundary regular
+     expressions. Short ambiguous names (Go, R, C, AI, REST) are matched case-sensitively. When two matches
+     overlap ("React Native" / "React"), the longest wins. `custom_skills.json` adds skills without code.
+   - **Skills outside the dictionary** (`term_extractor.py`): names written in list lines
+     ("Outils : Git, Anaplan") or after phrases like "maîtrise de", "experience with" are kept as skills of
+     category `other` if they look like a proper name (capital letter, digit, `+`, `#` or `.`), are 1–3 words
+     long and are not common words. In the CV only the skills section is used for this, so hobbies are ignored.
+     A job skill found this way counts as matched if the same words appear anywhere in the CV.
 4. **CV structure**: section headers (Expérience, Formation, Compétences, Skills…) split the CV.
    Years of experience come from an explicit sentence ("3 ans d'expérience") or from date ranges in the
    experience section ("Juin 2023 - Présent", "02/2022 - 08/2022"), with overlaps merged.
@@ -227,12 +237,57 @@ Privacy: when the LLM is enabled, CV text is sent to that provider. Prefer Ollam
 
 ### Adding a skill
 
-Add one line to `SKILLS` in `app/services/skills_db.py` (and to `IMPLIES` if it implies another skill),
-then run `pytest`.
+Without touching the code, add it to `custom_skills.json` and restart uvicorn:
+
+```json
+{
+  "Anaplan": {"category": "business", "aliases": ["anaplan", "anaplan connect"], "implies": ["ERP"]},
+  "Go": {"aliases": ["golang"], "case_sensitive": ["Go"]}
+}
+```
+
+`category` is one of: programming, web, backend, mobile, database, devops, tools, data_ai, methodology,
+soft_skills, languages, design, engineering, business, other. Keys starting with `_` are ignored (comments).
+A broken file is ignored with an error in the log; the service still starts.
+
+For skills that belong to everyone, add a line to `SKILLS` in `app/services/skills_db.py` instead, then run
+`pytest`.
 
 ---
 
-## 7. Project structure
+## 7. Testing on real CVs
+
+1. Put the PDF CVs in a folder named `real_cvs` inside `backend/ai-service`. It is in `.gitignore`:
+   **real CVs contain personal data and must never be committed.**
+2. Run (virtual environment active):
+
+   ```bash
+   python scripts/batch_analyze.py real_cvs
+   python scripts/batch_analyze.py real_cvs --job samples/job_fr_flutter.txt --save-json results
+   ```
+
+3. Read the output:
+   - one line per CV with pages, OCR, words, skills found, years of experience, score (with `--job`) and flags;
+   - `batch_report.csv` with all details (opens in Excel);
+   - `results/` (with `--save-json`): the full JSON and the extracted text of each CV, to see exactly what was read;
+   - the list of skill names found outside the dictionary: add the real ones to `custom_skills.json`.
+
+| Flag | Meaning | What to check |
+|---|---|---|
+| `LOW_TEXT` | fewer than 150 words read | scanned CV without OCR, or an image-only CV made in Canva |
+| `FEW_SKILLS` | fewer than 5 skills found | open the JSON: are the CV's skills missing from the dictionary? |
+| `NO_SKILLS_SECTION` / `NO_EXPERIENCE_SECTION` | heading not recognized | add the heading to `SECTION_HEADERS` in `skill_extractor.py` |
+| `NO_EXPERIENCE_YEARS` | no dates found | dates written in an unusual format |
+| `PDF_WARNING` | see the `warnings` column | e.g. OCR not installed, more than `MAX_PAGES` pages |
+
+Nothing is sent anywhere: the script runs locally and never calls the LLM.
+
+Known limits: CVs with three or more columns, text inside images or charts (skill bars), and tables with
+merged cells may still be read in a mixed order; open the JSON to check the extracted text.
+
+---
+
+## 8. Project structure
 
 ```
 ai-service/
@@ -241,23 +296,26 @@ ai-service/
 │   ├── config.py             settings from .env
 │   ├── schemas.py            request/response models (used by /docs)
 │   └── services/
-│       ├── pdf_extractor.py  PDF text + OCR
+│       ├── pdf_extractor.py  PDF text, column detection, OCR
 │       ├── text_utils.py     normalization, language detection
 │       ├── skills_db.py      skills dictionary, implications, category labels
 │       ├── skill_extractor.py skills, CV sections, experience, contact
+│       ├── term_extractor.py skills outside the dictionary
 │       ├── job_analyzer.py   job offer analysis
 │       ├── matcher.py        matching and score
 │       ├── recommender.py    rule-based recommendations
 │       ├── llm_client.py     optional LLM recommendations
 │       └── pipeline.py       puts everything together
+├── scripts/batch_analyze.py  analyze a folder of real CVs, CSV report
 ├── tests/                    pytest tests
-├── samples/                  fake CVs (text + scanned) and job offers for testing
+├── samples/                  fictional CVs (text, scanned, two-column) and job offers
+├── custom_skills.json        your own skills, loaded at startup
 ├── requirements.txt
 ├── .env.example
 └── pytest.ini
 ```
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 | Problem | Fix |
 |---|---|
