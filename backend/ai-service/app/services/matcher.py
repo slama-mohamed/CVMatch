@@ -7,7 +7,8 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from .job_analyzer import JobAnalysis
 from .skill_extractor import implied_closure
-from .skills_db import category_of
+from .skills_db import SKILLS, category_of
+from .term_extractor import find_in_text
 from .text_utils import normalize
 
 # Base weights. Components that cannot be computed are dropped and the rest re-scaled to 100%.
@@ -83,10 +84,16 @@ def text_similarity(cv_text: str, job_text: str) -> float:
     return float(cosine_similarity(matrix[0], matrix[1])[0][0])
 
 
-def _classify(job_skills: list[str], importance: str, cv: set[str], implied: dict[str, str]) -> list[SkillMatch]:
+def _classify(job_skills: list[str], importance: str, cv: set[str], implied: dict[str, str],
+              cv_text: str) -> list[SkillMatch]:
+    cv_plain = {normalize(s) for s in cv}
     result = []
     for skill in job_skills:
-        if skill in cv:
+        if skill not in SKILLS:
+            # Detected outside the dictionary: look for the same words in the CV.
+            found = normalize(skill) in cv_plain or find_in_text(skill, cv_text)
+            result.append(SkillMatch(skill, category_of(skill), importance, "exact" if found else "missing"))
+        elif skill in cv:
             result.append(SkillMatch(skill, category_of(skill), importance, "exact"))
         elif skill in implied:
             result.append(SkillMatch(skill, category_of(skill), importance, "inferred", implied[skill]))
@@ -107,8 +114,8 @@ def match(cv_text: str, cv_skills: list[str], cv_years: float | None,
           job_text: str, job: JobAnalysis, lang: str) -> MatchResult:
     cv_set = set(cv_skills)
     implied = implied_closure(cv_set)
-    required = _classify(job.required_skills, "required", cv_set, implied)
-    nice = _classify(job.nice_to_have_skills, "nice_to_have", cv_set, implied)
+    required = _classify(job.required_skills, "required", cv_set, implied, cv_text)
+    nice = _classify(job.nice_to_have_skills, "nice_to_have", cv_set, implied, cv_text)
     warnings: list[str] = []
 
     raw_sim = text_similarity(cv_text, job_text)
@@ -159,8 +166,8 @@ def match(cv_text: str, cv_skills: list[str], cv_years: float | None,
             })
     level = next(label[lang] for threshold, label in LEVELS if score_int >= threshold)
 
-    job_all = set(job.required_skills) | set(job.nice_to_have_skills)
-    extra = [s for s in cv_skills if s not in job_all]
+    job_all = {normalize(s) for s in job.required_skills + job.nice_to_have_skills}
+    extra = [s for s in cv_skills if normalize(s) not in job_all]
 
     return MatchResult(score=score_int, level=level, components=components, skills=required + nice,
                        extra_skills=extra, text_similarity_raw=round(raw_sim, 3), warnings=warnings)

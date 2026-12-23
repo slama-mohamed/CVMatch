@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass, field
 
 from .skill_extractor import explicit_years, extract_skills
+from .term_extractor import extract_unknown_terms
 from .text_utils import clean, detect_language, normalize
 
 # Section headers that switch the following lines to "nice to have" or back to "required".
@@ -143,10 +144,13 @@ def _title(text: str) -> str | None:
 def analyze_job(text: str) -> JobAnalysis:
     text = restore_lines(text)
     norm = normalize(text)
+    title = _title(text)
+    skip = {title} if title else set()
     required: list[str] = []
     nice: list[str] = []
     for segment, is_nice in _segments(text):
-        for skill in extract_skills(segment):
+        # Dictionary skills first, then skill-like names the dictionary does not know.
+        for skill in extract_skills(segment) + extract_unknown_terms(segment, skip_lines=skip):
             if is_nice:
                 if skill not in nice and skill not in required:
                     nice.append(skill)
@@ -171,7 +175,7 @@ def analyze_job(text: str) -> JobAnalysis:
             break
 
     return JobAnalysis(
-        title=_title(text),
+        title=title,
         language=detect_language(text),
         required_skills=required,
         nice_to_have_skills=nice,

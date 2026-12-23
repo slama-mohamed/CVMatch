@@ -140,3 +140,15 @@ def test_match_with_one_line_job_text_like_docs_form():
                        data={"job_text": one_line, "use_llm": "false"}).json()
     assert flat["score"] == normal["score"]
     assert flat["job"]["title"] == normal["job"]["title"]
+
+
+def test_batch_script_on_samples(tmp_path):
+    import subprocess
+    import sys
+    out = tmp_path / "report.csv"
+    script = Path(__file__).resolve().parent.parent / "scripts" / "batch_analyze.py"
+    run = subprocess.run([sys.executable, str(script), str(SAMPLES), "--job", str(SAMPLES / "job_fr_flutter.txt"),
+                          "--out", str(out)], capture_output=True, text=True, encoding="utf-8")
+    assert run.returncode == 0, run.stderr
+    report = out.read_text(encoding="utf-8-sig")
+    assert "cv_civil_two_columns.pdf" in report and "score" in report.splitlines()[0]

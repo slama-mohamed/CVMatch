@@ -1,0 +1,4 @@
+# Real CVs contain personal data: never commit them.
+real_cvs/
+batch_report*.csv
+results/
