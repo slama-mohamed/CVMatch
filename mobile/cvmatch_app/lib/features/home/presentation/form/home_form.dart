@@ -1,3 +1,4 @@
+
 import 'package:cvmatch_app/common/widgets/custom_bottom_navbar.dart';
 import 'package:cvmatch_app/core/constants/route_name.dart';
 import 'package:cvmatch_app/features/history/presentation/widget/analysis_history_card.dart';
@@ -61,8 +62,9 @@ class HomeForm extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   StartAnalysisCard(
-                    onStartAnalysis: () =>
-                        _showUnavailable(context, 'CV analysis workflow'),
+                    onStartAnalysis: () {
+                      context.push('/ai-analysis');
+                    },
                   ),
                   const SizedBox(height: 24),
                   const Text(
@@ -124,9 +126,7 @@ class HomeForm extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: CustomBottomNavBar(
-        currentIndex: 0
-        
-       
+        currentIndex: 0,
       ),
     );
   }
@@ -152,6 +152,4 @@ class HomeForm extends StatelessWidget {
       ),
     );
   }
-
-
 }

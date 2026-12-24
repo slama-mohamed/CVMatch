@@ -1,4 +1,5 @@
 import 'package:cvmatch_app/core/constants/route_name.dart';
+import 'package:cvmatch_app/features/ai_analysis/presentation/page/ai_analysis_page.dart';
 import 'package:cvmatch_app/features/auth/presentation/page/login_page.dart';
 import 'package:cvmatch_app/features/cvs/presentation/page/my_cvs_page.dart';
 import 'package:cvmatch_app/features/edit_profile/presentation/page/edit_profile_page.dart';
@@ -59,6 +60,12 @@ class AppRouter {
         path: RoutePath.myCvsPagePath,
         name: RouteName.myCvsPage,
         builder: (context, state) => const MyCvsPage(),
+      ),
+
+      GoRoute(
+        path: RoutePath.aiAnalysisPagePath,
+        name: RouteName.aiAnalysisPage,
+        builder: (context, state) => const AiAnalysisPage(),
       ),
     ],
   );
