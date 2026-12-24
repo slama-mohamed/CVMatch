@@ -165,3 +165,26 @@ def test_single_cv_shows_batch_diagnostics():
     assert body["cv"]["flags"] and "Flutter" in body["text"] and body["pages"] == 1
     r = client.post("/api/v1/match", files=upload("cv_fr_flutter.pdf"), data={"job_text": JOB_FR, "use_llm": "false"})
     assert r.json()["text"] is None
+
+
+def test_llm_prompt_lists_tips_already_given(monkeypatch):
+    captured = {}
+
+    class FakeResponse:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"choices": [{"message": {"content": '[{"title": "T", "detail": "D", "priority": "low"}]'}}]}
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        captured["prompt"] = json["messages"][0]["content"]
+        return FakeResponse()
+
+    monkeypatch.setattr(llm_client, "llm_available", lambda: True)
+    monkeypatch.setattr(llm_client.httpx, "post", fake_post)
+    body = client.post("/api/v1/match", files=upload("cv_fr_flutter.pdf"), data={"job_text": JOB_FR}).json()
+    prompt = captured["prompt"]
+    rule_titles = [r["title"] for r in body["recommendations"] if r["source"] == "rules"]
+    assert rule_titles and all(t in prompt for t in rule_titles)
+    assert '"vous"' in prompt and "Docker" in prompt.split("does NOT have")[1]

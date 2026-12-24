@@ -1,7 +1,7 @@
 """Glue code: CV analysis, job analysis and full matching, returning plain dicts for the API."""
 
 from .job_analyzer import JobAnalysis, analyze_job
-from .llm_client import llm_available, llm_recommendations
+from .llm_client import clean_llm_recommendations, llm_available, llm_recommendations
 from .matcher import match
 from .recommender import build_recommendations
 from .skill_extractor import estimate_cv_experience, extract_contact, extract_skills, split_sections
@@ -110,7 +110,9 @@ def run_match(cv_text: str, job_text: str, lang: str | None = None, use_llm: boo
     warnings = list(result.warnings)
     llm_recs, llm_error = ([], None)
     if use_llm:
-        llm_recs, llm_error = llm_recommendations(cv_text, job_text, job, result, out_lang)
+        llm_recs, llm_error = llm_recommendations(cv_text, job_text, job, result, out_lang,
+                                                 [r.title for r in rule_recs])
+    llm_recs = clean_llm_recommendations(llm_recs, rule_recs, cv_text)
     if llm_error:
         warnings.append(llm_error)
 

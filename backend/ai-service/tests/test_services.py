@@ -276,3 +276,19 @@ def test_custom_skills_file(tmp_path, monkeypatch):
     assert skills_db.IMPLIES["Anaplan"] == ["ERP"]
     path.write_text("{not json", encoding="utf-8")
     assert skills_db.load_custom_skills(path) == 0     # a broken file is ignored, not fatal
+
+
+def test_llm_answer_safety_checks():
+    from app.services.llm_client import clean_llm_recommendations
+    from app.services.recommender import Recommendation
+    cv = "Flutter app used by 2000 users. Loading time reduced by 35 %. Internship: Spring Boot and MySQL."
+    rules = [Recommendation("Écrivez « SQL » explicitement", "...", "medium", "wording")]
+    llm = [
+        Recommendation("Insister sur la connaissance de SQL", "Précisez vos requêtes SQL.", "medium", "ai", "llm"),
+        Recommendation("Réécrire le stage", "Ajoutez « réduction de 30% du temps », comme les 35 % de "
+                       "l'app utilisée par 2000 utilisateurs.", "high", "ai", "llm"),
+    ]
+    kept = clean_llm_recommendations(llm, rules, cv)
+    assert [r.title for r in kept] == ["Réécrire le stage"]          # SQL duplicate dropped
+    assert "X%" in kept[0].detail and "30" not in kept[0].detail     # invented number replaced
+    assert "35 %" in kept[0].detail and "2000" in kept[0].detail     # real CV numbers kept
