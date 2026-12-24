@@ -1,19 +1,38 @@
+
 import 'package:flutter/material.dart';
 
 enum AnalysisMatchStatus { excellent, good, needsImprovement }
 
 class AnalysisHistoryItem {
   const AnalysisHistoryItem({
+    required this.id,
+    required this.cvId,
+    required this.cvFileName,
+    required this.jobOfferId,
     required this.jobTitle,
-    required this.companyName,
     required this.analyzedAt,
     required this.matchScore,
   });
 
+  final int id;
+  final int cvId;
+  final String cvFileName;
+  final int jobOfferId;
   final String jobTitle;
-  final String companyName;
   final DateTime analyzedAt;
   final int matchScore;
+
+  factory AnalysisHistoryItem.fromJson(Map<String, dynamic> json) {
+    return AnalysisHistoryItem(
+      id: (json['id'] as num).toInt(),
+      cvId: (json['cvId'] as num).toInt(),
+      cvFileName: json['cvFileName']?.toString() ?? '',
+      jobOfferId: (json['jobOfferId'] as num).toInt(),
+      jobTitle: json['jobTitle']?.toString() ?? 'Untitled job offer',
+      analyzedAt: DateTime.parse(json['createdAt'].toString()),
+      matchScore: (json['globalScore'] as num?)?.round() ?? 0,
+    );
+  }
 
   AnalysisMatchStatus get status {
     if (matchScore >= 80) return AnalysisMatchStatus.excellent;
@@ -41,19 +60,10 @@ class AnalysisHistoryItem {
 
   String get formattedDate {
     const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
     ];
+
     return '${months[analyzedAt.month - 1]} ${analyzedAt.day}, ${analyzedAt.year}';
   }
 }
@@ -104,7 +114,7 @@ class AnalysisHistoryCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 5),
                         Text(
-                          analysis.companyName,
+                          analysis.cvFileName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -192,7 +202,7 @@ class _MatchScoreIndicator extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           CircularProgressIndicator(
-            value: score / 100,
+            value: (score.clamp(0, 100)) / 100,
             strokeWidth: 4,
             backgroundColor: const Color(0xFFE9EDF4),
             color: color,
@@ -212,7 +222,10 @@ class _MatchScoreIndicator extends StatelessWidget {
 }
 
 class AnalysisDetailsPlaceholderPage extends StatelessWidget {
-  const AnalysisDetailsPlaceholderPage({super.key, required this.analysis});
+  const AnalysisDetailsPlaceholderPage({
+    super.key,
+    required this.analysis,
+  });
 
   final AnalysisHistoryItem analysis;
 
@@ -260,7 +273,7 @@ class AnalysisDetailsPlaceholderPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  analysis.companyName,
+                  analysis.cvFileName,
                   style: const TextStyle(color: Color(0xFF64748B)),
                 ),
                 const SizedBox(height: 20),
