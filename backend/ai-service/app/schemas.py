@@ -40,6 +40,9 @@ class CvSummary(BaseModel):
     experience_method: str = Field(..., description="explicit | date_ranges | unknown")
     contact: Contact
     sections_found: list[str]
+    unknown_skills: list[str] = Field(..., description="Skills found outside the dictionary (category 'other').")
+    flags: list[str] = Field(..., description="Quality checks, e.g. LOW_TEXT, FEW_SKILLS, NO_EXPERIENCE_YEARS.")
+    flag_details: dict[str, str] = Field(..., description="Explanation of each flag.")
 
 
 class CvExtractionResponse(CvSummary):
@@ -110,6 +113,8 @@ class MatchResponse(BaseModel):
     warnings: list[str]
     filename: str | None = None
     ocr_used: bool | None = None
+    pages: int | None = None
+    text: str | None = Field(None, description="Extracted CV text, only when include_text is true.")
 
 
 class HealthResponse(BaseModel):

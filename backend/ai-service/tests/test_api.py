@@ -152,3 +152,16 @@ def test_batch_script_on_samples(tmp_path):
     assert run.returncode == 0, run.stderr
     report = out.read_text(encoding="utf-8-sig")
     assert "cv_civil_two_columns.pdf" in report and "score" in report.splitlines()[0]
+
+
+def test_single_cv_shows_batch_diagnostics():
+    r = client.post("/api/v1/cv/extract", files=upload("cv_civil_two_columns.pdf"))
+    body = r.json()
+    assert "BAEL" in body["unknown_skills"]
+    assert "LOW_TEXT" in body["flags"] and "LOW_TEXT" in body["flag_details"]
+    r = client.post("/api/v1/match", files=upload("cv_fr_flutter.pdf"),
+                    data={"job_text": JOB_FR, "use_llm": "false", "include_text": "true"})
+    body = r.json()
+    assert body["cv"]["flags"] and "Flutter" in body["text"] and body["pages"] == 1
+    r = client.post("/api/v1/match", files=upload("cv_fr_flutter.pdf"), data={"job_text": JOB_FR, "use_llm": "false"})
+    assert r.json()["text"] is None

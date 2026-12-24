@@ -6,6 +6,7 @@ from .matcher import match
 from .recommender import build_recommendations
 from .skill_extractor import estimate_cv_experience, extract_contact, extract_skills, split_sections
 from .skills_db import CATEGORY_LABELS, category_of
+from .cv_checks import flag_details, flags_for
 from .term_extractor import extract_unknown_terms
 from .text_utils import detect_language, normalize, word_count
 
@@ -47,7 +48,7 @@ def analyze_cv_text(text: str, lang: str | None = None) -> dict:
     skills = cv_skills_from_text(text)
     sections = split_sections(text)
     years, method = estimate_cv_experience(text)
-    return {
+    cv = {
         "language": language,
         "word_count": word_count(text),
         "skills": _skills_payload(skills, out_lang),
@@ -57,6 +58,22 @@ def analyze_cv_text(text: str, lang: str | None = None) -> dict:
         "contact": extract_contact(text),
         "sections_found": [s for s in sections if s != "header" and sections[s]],
     }
+    return _with_checks(cv)
+
+
+def _with_checks(cv: dict, pdf_warnings: list[str] | None = None) -> dict:
+    """Add unknown_skills, flags and flag_details (the same checks as the batch script)."""
+    cv["unknown_skills"] = [s["name"] for s in cv["skills"] if s["category"] == "other"]
+    cv["flags"] = flags_for(cv, pdf_warnings)
+    cv["flag_details"] = flag_details(cv["flags"])
+    return cv
+
+
+def add_pdf_warning_flag(cv: dict, pdf_warnings: list[str]) -> None:
+    """Called by the API once the PDF warnings are known."""
+    if pdf_warnings and "PDF_WARNING" not in cv["flags"]:
+        cv["flags"].append("PDF_WARNING")
+        cv["flag_details"] = flag_details(cv["flags"])
 
 
 def job_payload(job: JobAnalysis, lang: str) -> dict:
@@ -112,7 +129,7 @@ def run_match(cv_text: str, job_text: str, lang: str | None = None, use_llm: boo
             for m in result.missing
         ],
         "extra_skills": result.extra_skills,
-        "cv": {
+        "cv": _with_checks({
             "language": cv_language,
             "word_count": word_count(cv_text),
             "skills": _skills_payload(cv_skills, out_lang),
@@ -120,7 +137,7 @@ def run_match(cv_text: str, job_text: str, lang: str | None = None, use_llm: boo
             "experience_method": years_method,
             "contact": contact,
             "sections_found": [s for s in sections if s != "header" and sections[s]],
-        },
+        }),
         "job": job_payload(job, out_lang),
         "recommendations": [r.to_dict() for r in llm_recs + rule_recs],
         "llm_used": bool(llm_recs),

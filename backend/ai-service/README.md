@@ -169,6 +169,10 @@ Field notes for the Spring Boot and Flutter side:
 - `match_type`: `exact` (written in the CV) or `inferred` (implied by another CV skill, shown in `via`).
 - `importance`: `required` or `nice_to_have`.
 - `category`: `other` means the skill was found outside the dictionary (see section 6); show it under "Other skills".
+- `cv.unknown_skills`, `cv.flags`, `cv.flag_details`: the same quality checks as the batch script (section 7),
+  for one CV. `flags` is empty when nothing looks wrong.
+- `include_text` (form field of `/api/v1/match`, default `false`): set it to `true` to get the extracted CV text
+  in `text`, to check what was read. `/api/v1/cv/extract` always returns `text`.
 - `priority`: `high`, `medium` or `low`. Recommendations are sorted with LLM ones first, then by priority.
 - `source`: `rules` or `llm`.
 - `experience_years` can be `null` when the CV has no dates; the experience component is then left out of the score.
@@ -257,6 +261,12 @@ For skills that belong to everyone, add a line to `SKILLS` in `app/services/skil
 
 ## 7. Testing on real CVs
 
+**One CV at a time:** open http://localhost:8000/docs and use `POST /api/v1/match` with `include_text` set to
+`true` (or `POST /api/v1/cv/extract` without an offer). The response contains the same checks as the script:
+`cv.flags` with their explanation in `cv.flag_details`, `cv.unknown_skills`, and the extracted `text`.
+
+**A whole folder at once:**
+
 1. Put the PDF CVs in a folder named `real_cvs` inside `backend/ai-service`. It is in `.gitignore`:
    **real CVs contain personal data and must never be committed.**
 2. Run (virtual environment active):
@@ -301,6 +311,7 @@ ai-service/
 │       ├── skills_db.py      skills dictionary, implications, category labels
 │       ├── skill_extractor.py skills, CV sections, experience, contact
 │       ├── term_extractor.py skills outside the dictionary
+│       ├── cv_checks.py      CV quality flags (API and batch script)
 │       ├── job_analyzer.py   job offer analysis
 │       ├── matcher.py        matching and score
 │       ├── recommender.py    rule-based recommendations
