@@ -15,7 +15,7 @@ from .schemas import (CvExtractionResponse, HealthResponse, JobAnalysisResponse,
                       MatchResponse, TextMatchRequest)
 from .services.llm_client import llm_available
 from .services.pdf_extractor import PdfError, extract_pdf_text, ocr_status
-from .services.pipeline import analyze_cv_text, analyze_job_text, run_match
+from .services.pipeline import add_pdf_warning_flag, analyze_cv_text, analyze_job_text, run_match
 
 VERSION = "1.0.0"
 MIN_TEXT_CHARS = 50
@@ -83,6 +83,7 @@ def extract_cv(file: UploadFile = File(..., description="The CV as a PDF file.")
                lang: Lang | None = Form(None)) -> dict:
     text, info = read_pdf_upload(file)
     analysis = analyze_cv_text(text, lang)
+    add_pdf_warning_flag(analysis, info["warnings"])
     return {**analysis, **info, "text": text}
 
 
@@ -99,13 +100,19 @@ def analyze_job_endpoint(request: JobRequest) -> dict:
 def match_pdf(file: UploadFile = File(..., description="The CV as a PDF file."),
               job_text: str = Form(..., description="Full text of the job offer."),
               lang: Lang | None = Form(None),
-              use_llm: bool = Form(True)) -> dict:
+              use_llm: bool = Form(True),
+              include_text: bool = Form(False, description="Also return the extracted CV text (for checking).")
+              ) -> dict:
     job_text = check_job_text(job_text)
     text, info = read_pdf_upload(file)
     result = run_match(text, job_text, lang, use_llm)
+    add_pdf_warning_flag(result["cv"], info["warnings"])
     result["warnings"] = info["warnings"] + result["warnings"]
     result["filename"] = info["filename"]
     result["ocr_used"] = info["ocr_used"]
+    result["pages"] = info["pages"]
+    if include_text:
+        result["text"] = text
     return result
 
 

@@ -21,26 +21,7 @@ SERVICE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SERVICE_DIR))
 
 from app.services.pdf_extractor import PdfError, extract_pdf_text  # noqa: E402
-from app.services.pipeline import analyze_cv_text, run_match  # noqa: E402
-
-
-def flags_for(cv: dict, pdf_warnings: list[str]) -> list[str]:
-    flags = []
-    if cv["word_count"] < 150:
-        flags.append("LOW_TEXT")
-    if len(cv["skills"]) < 5:
-        flags.append("FEW_SKILLS")
-    if "skills" not in cv["sections_found"]:
-        flags.append("NO_SKILLS_SECTION")
-    if "experience" not in cv["sections_found"]:
-        flags.append("NO_EXPERIENCE_SECTION")
-    if cv["experience_years"] is None:
-        flags.append("NO_EXPERIENCE_YEARS")
-    if not cv["contact"].get("email"):
-        flags.append("NO_EMAIL")
-    if pdf_warnings:
-        flags.append("PDF_WARNING")
-    return flags
+from app.services.pipeline import add_pdf_warning_flag, analyze_cv_text, run_match  # noqa: E402
 
 
 def main() -> int:
@@ -89,8 +70,9 @@ def main() -> int:
 
         cv = analyze_cv_text(extracted.text)
         result = run_match(extracted.text, job_text, use_llm=False) if job_text else None
-        flags = flags_for(cv, extracted.warnings)
-        others = [s["name"] for s in cv["skills"] if s["category"] == "other"]
+        add_pdf_warning_flag(cv, extracted.warnings)
+        flags = cv["flags"]  # same checks as the API
+        others = cv["unknown_skills"]
         other_terms.update(others)
 
         line = (f"{name[:38]:38} {extracted.pages:>5} {'yes' if extracted.ocr_used else '-':>4} "
