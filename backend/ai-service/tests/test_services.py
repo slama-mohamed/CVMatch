@@ -84,9 +84,9 @@ def test_split_sections():
 
 def test_date_ranges_ignore_education_and_merge():
     years, method = estimate_cv_experience(CV, today=date(2025, 6, 1))
-    # Jun 2023 -> Jun 2025 = 24 months, Feb -> Aug 2022 = 6 months  => 2.5 years
+    # Jun 2023 -> Jun 2025 = 25 months, Feb -> Aug 2022 = 7 months (end months included) => 2.7 years
     assert method == "date_ranges"
-    assert years == 2.5
+    assert years == 2.7
 
 
 def test_overlapping_ranges_are_merged():
@@ -292,3 +292,28 @@ def test_llm_answer_safety_checks():
     assert [r.title for r in kept] == ["Réécrire le stage"]          # SQL duplicate dropped
     assert "X%" in kept[0].detail and "30" not in kept[0].detail     # invented number replaced
     assert "35 %" in kept[0].detail and "2000" in kept[0].detail     # real CV numbers kept
+
+
+
+def test_end_month_is_counted():
+    assert date_ranges_months("Jul 2026 - Aug 2026", today=date(2026, 12, 24)) == 2
+    assert date_ranges_months("Juin 2025 - Juin 2025", today=date(2026, 12, 24)) == 1
+    assert date_ranges_months("Dec 2026 - Present", today=date(2026, 12, 24)) == 1
+    assert date_ranges_months("2020 - 2022", today=date(2026, 12, 24)) == 24
+
+
+def test_latex_spacing_accents():
+    from app.services.text_utils import fix_spacing_accents
+    assert fix_spacing_accents("EXP´ERIENCE PROFESSIONNELLE") == "EXPÉRIENCE PROFESSIONNELLE"
+    assert fix_spacing_accents("Juin 2025 – Aoˆut 2025, Pr´esent") == "Juin 2025 – Août 2025, Présent"
+    assert fix_spacing_accents("Maˆıtrise, fran¸cais") == "Maîtrise, français"
+    assert fix_spacing_accents("C^2 and x~y") == "C^2 and x~y"
+    cv = "Nom\nEXP´ERIENCE PROFESSIONNELLE\nStage - X\nJuil. 2026 – Aoˆut 2026\nCOMP´ETENCES\nPython, Docker"
+    sections = split_sections(cv)
+    assert "experience" in sections and "skills" in sections
+    assert estimate_cv_experience(cv, today=date(2026, 12, 24)) == (0.2, "date_ranges")
+
+
+def test_short_uppercase_skill_after_slash():
+    assert {"Cryptography", "AWS"} <= set(extract_skills("Security: AES/RSA. Cloud: GCP/AWS"))
+    assert "R" not in extract_skills("see github.com/R and https://x.io/R")

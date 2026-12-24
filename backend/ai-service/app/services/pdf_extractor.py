@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 import pymupdf
 
 from ..config import settings
+from .text_utils import fix_spacing_accents
 
 try:
     import pytesseract
@@ -230,7 +231,7 @@ def extract_pdf_text(data: bytes) -> PdfText:
                         ocr_pages.append(index + 1)
             texts.append(text)
 
-    full_text = "\n".join(t.strip() for t in texts if t.strip())
+    full_text = fix_spacing_accents("\n".join(t.strip() for t in texts if t.strip()))
     if not full_text.strip():
         warnings.append("No text could be extracted from this PDF.")
     return PdfText(text=full_text, pages=page_count, ocr_pages=ocr_pages, warnings=warnings)
