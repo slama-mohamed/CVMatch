@@ -9,6 +9,7 @@ class RouteName {
   static const String editProfilePageName = 'editProfilePage';
   static const String changePasswordPageName = 'changePasswordPage';
   static const String myCvsPage = 'myCvsPage';
+  static const String aiAnalysisPage = 'aiAnalysisPage';
 }
 
 class RoutePath {
@@ -22,4 +23,5 @@ class RoutePath {
   static const String editProfilePagePath = '/edit-profile';
   static const String changePasswordPagePath = '/change-password';
   static const String myCvsPagePath = '/my-cvs';
+  static const String aiAnalysisPagePath = '/ai-analysis';
 }
