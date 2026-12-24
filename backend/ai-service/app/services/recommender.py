@@ -58,8 +58,8 @@ def build_recommendations(cv_text: str, cv_language: str, sections: dict[str, st
                 f"L'offre exige {_names(names, lang)} ({label.lower()}). Si vous "
                 f"{'la maîtrisez' if len(names) == 1 else 'les maîtrisez'}, ajoutez-"
                 f"{'la' if len(names) == 1 else 'les'} dans votre section Compétences et citez un projet ou une "
-                "mission où vous l'avez mis en pratique. Sinon, une courte formation ou un petit projet personnel "
-                "visible sur GitHub est le moyen le plus rapide de combler l'écart.",
+                "mission qui le prouve. Sinon, une courte formation ou un petit projet personnel visible sur "
+                "GitHub est le moyen le plus rapide de combler l'écart.",
                 "high", "missing_skill"))
 
     # 2. Missing nice-to-have skills.
