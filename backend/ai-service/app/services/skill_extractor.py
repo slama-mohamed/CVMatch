@@ -26,7 +26,9 @@ def _compile() -> list[tuple[re.Pattern, str, bool]]:
         for alias in cs_aliases:
             # Single letters (C, R) must not be followed by "." so "John R. Smith" is not R.
             after = r"(?![A-Za-z0-9+#&'\-.])" if len(alias) == 1 else r"(?![A-Za-z0-9+#&'\-])"
-            regex = r"(?<![A-Za-z0-9+#&'\-./])" + re.escape(alias) + after
+            # One-letter names (C, R) are not matched after "/" or "." (URLs, paths); longer ones are ("AES/RSA").
+            before = r"(?<![A-Za-z0-9+#&'\-./])" if len(alias) == 1 else r"(?<![A-Za-z0-9+#&'\-.])"
+            regex = before + re.escape(alias) + after
             patterns.append((re.compile(regex), skill, True))
     return patterns
 
@@ -218,7 +220,11 @@ def _month(name: str | None, num: str | None) -> int | None:
 
 
 def date_ranges_months(text: str, today: date | None = None) -> int:
-    """Total months covered by date ranges like 'Jan 2021 - Present' (overlaps merged)."""
+    """Total months covered by date ranges like 'Jan 2021 - Present' (overlaps merged).
+
+    When the end month is written (or "Present"), it counts as worked: "Jul 2026 - Aug 2026" = 2 months.
+    Year-only ranges ("2020 - 2022") are counted from January to January (24 months).
+    """
     today = today or date.today()
     now_index = today.year * 12 + today.month
     intervals: list[tuple[int, int]] = []
@@ -226,13 +232,16 @@ def date_ranges_months(text: str, today: date | None = None) -> int:
         sy = int(m.group("sy"))
         sm = _month(m.group("sm_name"), m.group("sm_num")) or 1
         if m.group("present"):
-            end = now_index
+            end = now_index + 1
         else:
             ey = int(m.group("ey"))
-            em = _month(m.group("em_name"), m.group("em_num")) or (12 if ey == sy else 1)
-            end = ey * 12 + em
+            em = _month(m.group("em_name"), m.group("em_num"))
+            if em:
+                end = ey * 12 + em + 1          # the end month itself counts
+            else:
+                end = ey * 12 + (12 if ey == sy else 1)
         start = sy * 12 + sm
-        end = min(end, now_index)
+        end = min(end, now_index + 1)
         if start > now_index or end < start or end - start > 45 * 12:
             continue
         intervals.append((start, max(end, start + 1)))

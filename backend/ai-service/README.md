@@ -126,7 +126,7 @@ curl -X POST http://localhost:8000/api/v1/match \
     {"key": "required_skills", "label": "Compétences requises", "score": 97, "weight": 55, "detail": "7/7 trouvées"},
     {"key": "nice_to_have_skills", "label": "Compétences appréciées", "score": 25, "weight": 15, "detail": "1/4 trouvées"},
     {"key": "text_similarity", "label": "Similarité globale du texte", "score": 40, "weight": 15, "detail": "cosine 0.12"},
-    {"key": "experience", "label": "Expérience", "score": 100, "weight": 15, "detail": "4 / 2 ans"}
+    {"key": "experience", "label": "Expérience", "score": 100, "weight": 15, "detail": "4.2 / 2 ans"}
   ],
   "matched_skills": [
     {"name": "Flutter", "category": "mobile", "importance": "required", "match_type": "exact", "via": null},
@@ -139,7 +139,7 @@ curl -X POST http://localhost:8000/api/v1/match \
   "cv": {
     "language": "fr", "word_count": 127,
     "skills": [{"name": "Flutter", "category": "mobile", "category_label": "Développement mobile"}],
-    "experience_years": 4.0, "experience_method": "date_ranges",
+    "experience_years": 4.2, "experience_method": "date_ranges",
     "contact": {"email": "amira.bensalah@email.com", "phone": "+216 22 123 456", "linkedin": null, "github": "github.com/amira-bs"},
     "sections_found": ["summary", "experience", "education", "skills", "languages"]
   },
@@ -184,7 +184,8 @@ Field notes for the Spring Boot and Flutter side:
 
 1. **PDF extraction** (`pdf_extractor.py`): PyMuPDF reads the text of each page. Two-column layouts
    (sidebar CVs) are detected and read column by column, and lines that were only cut because a column was
-   narrow are joined back ("Robot / Structural Analysis" → "Robot Structural Analysis"). A page with less
+   narrow are joined back ("Robot / Structural Analysis" → "Robot Structural Analysis"). Accents that LaTeX
+   (Overleaf) PDFs store as separate characters are repaired ("EXP´ERIENCE" → "EXPÉRIENCE", "Pr´esent" → "Présent"). A page with less
    than 40 characters is treated as scanned: it is rendered at 300 DPI and read with Tesseract (`fra+eng`).
 2. **Normalization** (`text_utils.py`): accents removed, dashes, quotes and bullets unified, lowercase.
    Language is detected by counting common French and English words.
@@ -200,7 +201,8 @@ Field notes for the Spring Boot and Flutter side:
      A job skill found this way counts as matched if the same words appear anywhere in the CV.
 4. **CV structure**: section headers (Expérience, Formation, Compétences, Skills…) split the CV.
    Years of experience come from an explicit sentence ("3 ans d'expérience") or from date ranges in the
-   experience section ("Juin 2023 - Présent", "02/2022 - 08/2022"), with overlaps merged.
+   experience section ("Juin 2023 - Présent", "02/2022 - 08/2022"), with overlaps merged. The end month counts
+   as worked: "Juil. 2026 – Août 2026" is 2 months.
 5. **Job analysis** (`job_analyzer.py`): lines under headers such as "Profil recherché" / "Requirements" are
    required; lines under "Compétences appréciées" / "Nice to have", or sentences with "un plus", "is a plus",
    "souhaité", "preferred"… are nice-to-have. Minimum years, seniority and education level are also read.
