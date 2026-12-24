@@ -2,6 +2,8 @@ import 'package:cvmatch_app/core/constants/route_name.dart';
 import 'package:cvmatch_app/features/auth/presentation/page/login_page.dart';
 import 'package:cvmatch_app/features/cvs/presentation/page/my_cvs_page.dart';
 import 'package:cvmatch_app/features/edit_profile/presentation/page/edit_profile_page.dart';
+import 'package:cvmatch_app/features/forgot_password/presentation/page/forgot_password_page.dart';
+import 'package:cvmatch_app/features/forgot_password/presentation/page/reset_password_page.dart';
 import 'package:cvmatch_app/features/history/presentation/page/history_page.dart';
 import 'package:cvmatch_app/features/home/presentation/page/home_page.dart';
 import 'package:cvmatch_app/features/profile/presentation/widget/profile_form.dart';
@@ -23,6 +25,22 @@ class AppRouter {
         path: RoutePath.registerPagePath,
         name: RouteName.registerPageName,
         builder: (context, state) => const RegisterPage(),
+      ),
+
+      GoRoute(
+        path: RoutePath.forgotPasswordPagePath,
+        name: RouteName.forgotPasswordPageName,
+        builder: (context, state) => const ForgotPasswordPage(),
+      ),
+
+      GoRoute(
+        path: RoutePath.resetPasswordPagePath,
+        name: RouteName.resetPasswordPageName,
+        // The email comes from the previous page
+        redirect: (context, state) =>
+            state.extra is String ? null : RoutePath.forgotPasswordPagePath,
+        builder: (context, state) =>
+            ResetPasswordPage(email: state.extra! as String),
       ),
 
       GoRoute(

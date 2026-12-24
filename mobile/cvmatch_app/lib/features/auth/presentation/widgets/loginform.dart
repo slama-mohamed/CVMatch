@@ -114,9 +114,8 @@ class _LoginformState extends State<Loginform> {
 
         Forgotpasstext(
           text: 'Forgot Password?',
-          onPressed: () {
-            // Forgot password logic will be added later.
-          },
+          onPressed: () =>
+              LoginNavigation.navigateToForgotPassword(context),
         ),
 
         const SizedBox(height: 15),

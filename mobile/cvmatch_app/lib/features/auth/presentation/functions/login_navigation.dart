@@ -8,5 +8,9 @@ class LoginNavigation {
     GoRouter.of(context).pushNamed(RouteName.registerPageName);
   }
 
+  static void navigateToForgotPassword(BuildContext context) {
+    GoRouter.of(context).pushNamed(RouteName.forgotPasswordPageName);
+  }
+
   
 }
