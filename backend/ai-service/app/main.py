@@ -36,6 +36,8 @@ app.add_middleware(
 )
 
 
+
+
 def check_api_key(x_api_key: str | None = Header(None)) -> None:
     """If AI_SERVICE_API_KEY is set, require the same value in the X-API-Key header."""
     if settings.api_key and x_api_key != settings.api_key:

@@ -15,22 +15,32 @@ class HomeForm extends StatelessWidget {
 
   static const _background = Color(0xFFF6F8FC);
 
+  // Temporary sample data
   static final _recentAnalyses = [
     AnalysisHistoryItem(
+      id: 1,
+      cvId: 1,
+      cvFileName: 'Mohamed_CV.pdf',
+      jobOfferId: 1,
       jobTitle: 'Flutter Developer',
-      companyName: 'Google',
       analyzedAt: DateTime(2026, 12, 12),
       matchScore: 94,
     ),
     AnalysisHistoryItem(
+      id: 2,
+      cvId: 1,
+      cvFileName: 'Mohamed_CV.pdf',
+      jobOfferId: 2,
       jobTitle: 'Senior Mobile Engineer',
-      companyName: 'Spotify',
       analyzedAt: DateTime(2026, 12, 9),
       matchScore: 86,
     ),
     AnalysisHistoryItem(
+      id: 3,
+      cvId: 1,
+      cvFileName: 'Mohamed_CV.pdf',
+      jobOfferId: 3,
       jobTitle: 'Product Designer',
-      companyName: 'Airbnb',
       analyzedAt: DateTime(2026, 12, 5),
       matchScore: 76,
     ),
@@ -48,7 +58,8 @@ class HomeForm extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         title: HomeHeader(
           userName: 'Mohamed',
-          onProfileTap: () => context.goNamed(RouteName.profilePageName),
+          onProfileTap: () =>
+              context.goNamed(RouteName.profilePageName),
         ),
       ),
       body: SafeArea(
@@ -84,7 +95,8 @@ class HomeForm extends StatelessWidget {
                   const SizedBox(height: 26),
                   RecentAnalyses(
                     analyses: _recentAnalyses,
-                    onViewAll: () => context.goNamed(RouteName.historyPageName),
+                    onViewAll: () =>
+                        context.goNamed(RouteName.historyPageName),
                     onAnalysisTap: (analysis) =>
                         _openAnalysisDetails(context, analysis),
                   ),
@@ -105,7 +117,8 @@ class HomeForm extends StatelessWidget {
                           title: 'My CVs',
                           subtitle: 'Manage your resumes',
                           icon: Icons.description_outlined,
-                          onTap: () => _showUnavailable(context, 'CV library'),
+                          onTap: () =>
+                              _showUnavailable(context, 'CV library'),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -114,7 +127,8 @@ class HomeForm extends StatelessWidget {
                           title: 'Job Offers',
                           subtitle: 'Explore opportunities',
                           icon: Icons.work_outline_rounded,
-                          onTap: () => _showUnavailable(context, 'Job offers'),
+                          onTap: () =>
+                              _showUnavailable(context, 'Job offers'),
                         ),
                       ),
                     ],
@@ -148,7 +162,8 @@ class HomeForm extends StatelessWidget {
   ) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => AnalysisDetailsPlaceholderPage(analysis: analysis),
+        builder: (_) =>
+            AnalysisDetailsPlaceholderPage(analysis: analysis),
       ),
     );
   }

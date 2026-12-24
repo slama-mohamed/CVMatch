@@ -2,6 +2,7 @@
 package com.cvmatch.api.controller;
 
 import com.cvmatch.api.dto.AiAnalysisRequest;
+import com.cvmatch.api.dto.AnalysisHistoryResponse;
 import com.cvmatch.api.entity.User;
 import com.cvmatch.api.repository.UserRepository;
 import com.cvmatch.api.service.AiAnalysisService;
@@ -15,52 +16,63 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/analyses")
 public class AiAnalysisController {
 
-    private final AiAnalysisService aiAnalysisService;
-    private final UserRepository userRepository;
+        private final AiAnalysisService aiAnalysisService;
+        private final UserRepository userRepository;
 
-    public AiAnalysisController(
-            AiAnalysisService aiAnalysisService,
-            UserRepository userRepository
-    ) {
-        this.aiAnalysisService = aiAnalysisService;
-        this.userRepository = userRepository;
-    }
+        public AiAnalysisController(
+                        AiAnalysisService aiAnalysisService,
+                        UserRepository userRepository) {
+                this.aiAnalysisService = aiAnalysisService;
+                this.userRepository = userRepository;
+        }
 
-    @PostMapping
-    public ResponseEntity<JsonNode> analyze(
-            @Valid @RequestBody AiAnalysisRequest request,
-            Authentication authentication
-    ) throws IOException {
+        @PostMapping
+        public ResponseEntity<JsonNode> analyze(
+                        @Valid @RequestBody AiAnalysisRequest request,
+                        Authentication authentication) throws IOException {
 
-        // Diagnostic
-        System.out.println(
-                ">>> AI ANALYSIS CONTROLLER REACHED <<<"
-        );
+                // Diagnostic
+                System.out.println(
+                                ">>> AI ANALYSIS CONTROLLER REACHED <<<");
 
-        // Get connected user's email from JWT authentication
-        String email = authentication.getName();
+                // Get connected user's email from JWT authentication
+                String email = authentication.getName();
 
-        System.out.println("Authenticated email: " + email);
+                System.out.println("Authenticated email: " + email);
 
-        // Find connected user
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                // Find connected user
+                User user = userRepository.findByEmail(email)
+                                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // Run AI analysis
-        JsonNode result = aiAnalysisService.analyze(
-                request.getCvId(),
-                user.getId(),
-                request.getJobText(),
-                request.getLanguage(),
-                request.isUseLlm()
-        );
+                // Run AI analysis
+                JsonNode result = aiAnalysisService.analyze(
+                                request.getCvId(),
+                                user.getId(),
+                                request.getJobText(),
+                                request.getLanguage(),
+                                request.isUseLlm());
 
-        return ResponseEntity.ok(result);
-    }
+                return ResponseEntity.ok(result);
+        }
+
+        @GetMapping
+        public ResponseEntity<List<AnalysisHistoryResponse>> getHistory(
+                        Authentication authentication) {
+
+                String email = authentication.getName();
+
+                User user = userRepository.findByEmail(email)
+                                .orElseThrow(() -> new RuntimeException("User not found"));
+
+                List<AnalysisHistoryResponse> history = aiAnalysisService.getAnalysisHistory(user.getId());
+
+                return ResponseEntity.ok(history);
+        }
+
 }

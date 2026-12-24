@@ -4,12 +4,10 @@ package com.cvmatch.api.service;
 import tools.jackson.databind.JsonNode;
 
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
@@ -27,8 +25,7 @@ public class AiServiceClient {
             String fileName,
             String jobText,
             String language,
-            boolean useLlm
-    ) {
+            boolean useLlm) {
 
         ByteArrayResource pdfResource = new ByteArrayResource(pdfBytes) {
             @Override
@@ -37,31 +34,36 @@ public class AiServiceClient {
             }
         };
 
-        HttpHeaders fileHeaders = new HttpHeaders();
-        fileHeaders.setContentType(MediaType.APPLICATION_PDF);
+        MultipartBodyBuilder builder = new MultipartBodyBuilder();
 
-        HttpEntity<ByteArrayResource> fileEntity =
-                new HttpEntity<>(pdfResource, fileHeaders);
+        builder.part("file", pdfResource)
+                .contentType(MediaType.APPLICATION_PDF)
+                .filename(fileName);
 
-        MultiValueMap<String, Object> body =
-                new LinkedMultiValueMap<>();
-
-        body.add("file", fileEntity);
-        body.add("job_text", jobText);
+        builder.part("job_text", jobText);
 
         if (language != null
                 && !language.isBlank()
                 && !language.equalsIgnoreCase("auto")) {
-            body.add("lang", language);
+            builder.part("lang", language);
         }
 
-        body.add("use_llm", String.valueOf(useLlm));
+        builder.part("use_llm", String.valueOf(useLlm));
+
+        MultiValueMap<String, org.springframework.http.HttpEntity<?>> body = builder.build();
 
         try {
 
+            System.out.println("========== MULTIPART DEBUG ==========");
+            System.out.println("PDF bytes: " + pdfBytes.length);
+            System.out.println("Filename: " + fileName);
+            System.out.println("Job text length: " + jobText.length());
+            System.out.println("Multipart fields: " + body.keySet());
+            System.out.println("Content-Type: multipart/form-data");
+            System.out.println("=====================================");
+
             return aiRestClient.post()
                     .uri("/api/v1/match")
-                    .contentType(MediaType.MULTIPART_FORM_DATA)
                     .body(body)
                     .retrieve()
                     .body(JsonNode.class);
