@@ -10,12 +10,19 @@ import 'package:cvmatch_app/features/home/presentation/page/home_page.dart';
 import 'package:cvmatch_app/features/profile/presentation/widget/profile_form.dart';
 import 'package:cvmatch_app/features/change_password/presentation/page/change_password_page.dart';
 import 'package:cvmatch_app/features/register_page/presentation/page/register_page.dart';
+import 'package:cvmatch_app/features/splash/presentation/page/splash_page.dart';
 import 'package:go_router/go_router.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
-    initialLocation: RoutePath.loginPagePath,
+    initialLocation: RoutePath.splashPagePath,
     routes: [
+      GoRoute(
+        path: RoutePath.splashPagePath,
+        name: RouteName.splashPageName,
+        builder: (context, state) => const SplashPage(),
+      ),
+
       GoRoute(
         path: RoutePath.loginPagePath,
         name: RouteName.loginPageName,

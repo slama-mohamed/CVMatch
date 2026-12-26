@@ -1,7 +1,24 @@
 
 import 'package:flutter/material.dart';
 
-enum AnalysisMatchStatus { excellent, good, needsImprovement }
+/// Level of a score, with its label and colors
+enum AnalysisMatchStatus {
+  excellent('Excellent', Color(0xFF16845B), Color(0xFFE8F6EF)),
+  good('Good', Color(0xFF2563EB), Color(0xFFEAF1FF)),
+  needsImprovement('Needs Improvement', Color(0xFFB54747), Color(0xFFFFEEEE));
+
+  const AnalysisMatchStatus(this.label, this.color, this.background);
+
+  final String label;
+  final Color color;
+  final Color background;
+
+  static AnalysisMatchStatus fromScore(int score) {
+    if (score >= 80) return excellent;
+    if (score >= 60) return good;
+    return needsImprovement;
+  }
+}
 
 class AnalysisHistoryItem {
   const AnalysisHistoryItem({
@@ -34,29 +51,7 @@ class AnalysisHistoryItem {
     );
   }
 
-  AnalysisMatchStatus get status {
-    if (matchScore >= 80) return AnalysisMatchStatus.excellent;
-    if (matchScore >= 60) return AnalysisMatchStatus.good;
-    return AnalysisMatchStatus.needsImprovement;
-  }
-
-  String get statusLabel => switch (status) {
-    AnalysisMatchStatus.excellent => 'Excellent',
-    AnalysisMatchStatus.good => 'Good',
-    AnalysisMatchStatus.needsImprovement => 'Needs Improvement',
-  };
-
-  Color get statusColor => switch (status) {
-    AnalysisMatchStatus.excellent => const Color(0xFF16845B),
-    AnalysisMatchStatus.good => const Color(0xFFB7791F),
-    AnalysisMatchStatus.needsImprovement => const Color(0xFFB54747),
-  };
-
-  Color get statusBackground => switch (status) {
-    AnalysisMatchStatus.excellent => const Color(0xFFE8F6EF),
-    AnalysisMatchStatus.good => const Color(0xFFFFF5E5),
-    AnalysisMatchStatus.needsImprovement => const Color(0xFFFFEEEE),
-  };
+  AnalysisMatchStatus get status => AnalysisMatchStatus.fromScore(matchScore);
 
   String get formattedDate {
     const months = [
@@ -155,15 +150,15 @@ class AnalysisHistoryCard extends StatelessWidget {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: analysis.statusBackground,
+                      color: analysis.status.background,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      analysis.statusLabel,
+                      analysis.status.label,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: analysis.statusColor,
+                        color: analysis.status.color,
                       ),
                     ),
                   ),
@@ -189,11 +184,7 @@ class _MatchScoreIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = switch (score) {
-      >= 80 => const Color(0xFF16845B),
-      >= 60 => const Color(0xFF2563EB),
-      _ => const Color(0xFFB54747),
-    };
+    final color = AnalysisMatchStatus.fromScore(score).color;
 
     return SizedBox(
       width: 52,
@@ -216,85 +207,6 @@ class _MatchScoreIndicator extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class AnalysisDetailsPlaceholderPage extends StatelessWidget {
-  const AnalysisDetailsPlaceholderPage({
-    super.key,
-    required this.analysis,
-  });
-
-  final AnalysisHistoryItem analysis;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FC),
-      appBar: AppBar(
-        title: const Text(
-          'Analysis Details',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
-        backgroundColor: const Color(0xFFF6F8FC),
-        surfaceTintColor: Colors.transparent,
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Container(
-            width: double.infinity,
-            constraints: const BoxConstraints(maxWidth: 560),
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE9EDF4)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.auto_awesome_outlined,
-                  size: 36,
-                  color: Color(0xFF2563EB),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  analysis.jobTitle,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF172033),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  analysis.cvFileName,
-                  style: const TextStyle(color: Color(0xFF64748B)),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  '${analysis.matchScore}% match',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF2563EB),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Detailed CV analysis will be available here.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0xFF64748B)),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

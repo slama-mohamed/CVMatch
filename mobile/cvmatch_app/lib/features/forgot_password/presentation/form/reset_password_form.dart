@@ -1,11 +1,12 @@
 import 'dart:async';
 
+import 'package:cvmatch_app/common/widgets/app_text_field.dart';
 import 'package:cvmatch_app/core/constants/route_name.dart';
+import 'package:cvmatch_app/core/utils/common_function.dart';
 import 'package:cvmatch_app/features/change_password/presentation/widget/password_field.dart';
 import 'package:cvmatch_app/features/change_password/presentation/widget/password_strength_indicator.dart';
 import 'package:cvmatch_app/features/forgot_password/presentation/functions/forgot_password_actions.dart';
 import 'package:cvmatch_app/features/forgot_password/presentation/widget/reset_page_layout.dart';
-import 'package:cvmatch_app/features/forgot_password/presentation/widget/reset_text_field.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -61,7 +62,7 @@ class _ResetPasswordFormState extends State<ResetPasswordForm> {
         isLoading: _isLoading,
         onSubmit: _resetPassword,
         fields: [
-          ResetTextField(
+          AppTextField(
             controller: _codeController,
             label: 'Verification Code',
             hintText: 'Enter the 6-digit code',
@@ -158,7 +159,7 @@ class _ResetPasswordFormState extends State<ResetPasswordForm> {
       if (!mounted) return;
       _codeController.clear();
       _startResendDelay();
-      showResetMessage(context, 'A new code has been requested.');
+      showMessage(context, 'A new code has been requested.');
     });
   }
 
@@ -173,7 +174,7 @@ class _ResetPasswordFormState extends State<ResetPasswordForm> {
       );
 
       if (!mounted) return;
-      showResetMessage(context, 'Password reset. You can now log in.');
+      showMessage(context, 'Password reset. You can now log in.');
       context.goNamed(RouteName.loginPageName);
     });
   }
@@ -186,9 +187,9 @@ class _ResetPasswordFormState extends State<ResetPasswordForm> {
       await request();
     } on DioException catch (error) {
       if (!mounted) return;
-      showResetMessage(
+      showMessage(
         context,
-        ForgotPasswordActions.errorMessage(error),
+        errorMessage(error),
         isError: true,
       );
     } finally {

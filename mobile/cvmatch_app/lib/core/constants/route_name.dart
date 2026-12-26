@@ -1,4 +1,5 @@
 class RouteName {
+  static const String splashPageName = 'splashPage';
   static const String loginPageName = 'loginPage';
   static const String registerPageName = 'registerPage';
   static const String forgotPasswordPageName = 'forgotPasswordPage';
@@ -13,6 +14,7 @@ class RouteName {
 }
 
 class RoutePath {
+  static const String splashPagePath = '/splash';
   static const String loginPagePath = '/login';
   static const String registerPagePath = '/register';
   static const String forgotPasswordPagePath = '/forgot-password';

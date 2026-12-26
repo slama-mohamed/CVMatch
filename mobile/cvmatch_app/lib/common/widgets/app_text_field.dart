@@ -1,15 +1,18 @@
+import 'package:cvmatch_app/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-// Text field with the same look as PasswordField
-class ResetTextField extends StatelessWidget {
-  const ResetTextField({
+/// Text field with its label. The borders and colors come from AppTheme.
+class AppTextField extends StatelessWidget {
+  const AppTextField({
     super.key,
     required this.controller,
     required this.label,
     required this.hintText,
     required this.icon,
     this.keyboardType,
+    this.textCapitalization = TextCapitalization.none,
+    this.textInputAction = TextInputAction.next,
     this.inputFormatters,
     this.validator,
   });
@@ -19,6 +22,8 @@ class ResetTextField extends StatelessWidget {
   final String hintText;
   final IconData icon;
   final TextInputType? keyboardType;
+  final TextCapitalization textCapitalization;
+  final TextInputAction textInputAction;
   final List<TextInputFormatter>? inputFormatters;
   final FormFieldValidator<String>? validator;
 
@@ -32,40 +37,23 @@ class ResetTextField extends StatelessWidget {
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF344054),
+            color: AppColors.label,
           ),
         ),
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
+          textCapitalization: textCapitalization,
+          textInputAction: textInputAction,
           inputFormatters: inputFormatters,
           validator: validator,
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF98A2B3)),
-            prefixIcon: Icon(icon, size: 20, color: const Color(0xFF64748B)),
-            filled: true,
-            fillColor: const Color(0xFFFAFBFD),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 15,
-            ),
-            border: _border(const Color(0xFFE2E8F0)),
-            enabledBorder: _border(const Color(0xFFE2E8F0)),
-            focusedBorder: _border(const Color(0xFF2563EB), width: 1.4),
-            errorBorder: _border(const Color(0xFFB54747)),
-            focusedErrorBorder: _border(const Color(0xFFB54747), width: 1.4),
+            prefixIcon: Icon(icon, size: 20),
           ),
         ),
       ],
-    );
-  }
-
-  OutlineInputBorder _border(Color color, {double width = 1}) {
-    return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: BorderSide(color: color, width: width),
     );
   }
 }

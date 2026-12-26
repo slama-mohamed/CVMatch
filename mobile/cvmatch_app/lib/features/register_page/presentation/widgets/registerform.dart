@@ -1,12 +1,11 @@
-
+import 'package:cvmatch_app/common/widgets/app_text_field.dart';
+import 'package:cvmatch_app/common/widgets/primary_button.dart';
+import 'package:cvmatch_app/core/utils/common_function.dart';
+import 'package:cvmatch_app/features/change_password/presentation/widget/password_field.dart';
 import 'package:flutter/material.dart';
 
 import '../functions/register_actions.dart';
 import '../functions/register_navigation.dart';
-import 'mybutton.dart';
-import 'myrow.dart';
-import 'mytexte.dart';
-import 'myfield.dart';
 
 class Registerform extends StatefulWidget {
   const Registerform({super.key});
@@ -16,217 +15,178 @@ class Registerform extends StatefulWidget {
 }
 
 class _RegisterformState extends State<Registerform> {
-  final TextEditingController fullNameController =
-      TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  final _fullNameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _locationController = TextEditingController();
+  final _professionalTitleController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
 
-  final TextEditingController emailController =
-      TextEditingController();
+  final RegisterActions _registerActions = RegisterActions();
 
-  final TextEditingController phoneController =
-      TextEditingController();
-
-  final TextEditingController locationController =
-      TextEditingController();
-
-  final TextEditingController professionalTitleController =
-      TextEditingController();
-
-  final TextEditingController passwordController =
-      TextEditingController();
-
-  final TextEditingController confirmPasswordController =
-      TextEditingController();
-
-  final RegisterActions registerActions = RegisterActions();
+  bool _isLoading = false;
 
   @override
   void dispose() {
-    fullNameController.dispose();
-    emailController.dispose();
-    phoneController.dispose();
-    locationController.dispose();
-    professionalTitleController.dispose();
-    passwordController.dispose();
-    confirmPasswordController.dispose();
+    _fullNameController.dispose();
+    _emailController.dispose();
+    _phoneController.dispose();
+    _locationController.dispose();
+    _professionalTitleController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
-  // Register function
   Future<void> _handleRegister() async {
-    final fullName = fullNameController.text.trim();
-    final email = emailController.text.trim();
-    final phoneNumber = phoneController.text.trim();
-    final location = locationController.text.trim();
-    final professionalTitle =
-        professionalTitleController.text.trim();
-    final password = passwordController.text;
-    final confirmPassword = confirmPasswordController.text;
+    if (!_formKey.currentState!.validate()) return;
 
-    // Check required fields
-    if (fullName.isEmpty ||
-        email.isEmpty ||
-        password.isEmpty ||
-        confirmPassword.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill in all required fields'),
-        ),
-      );
-      return;
-    }
+    setState(() => _isLoading = true);
 
-    // Check email format
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-        .hasMatch(email)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter a valid email address'),
-        ),
-      );
-      return;
-    }
-
-    // Check password confirmation
-    if (password != confirmPassword) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Passwords do not match'),
-        ),
-      );
-      return;
-    }
-
-    // Call registration action
     try {
-      await registerActions.register(
-        fullName: fullName,
-        email: email,
-        password: password,
+      await _registerActions.register(
+        fullName: _fullNameController.text.trim(),
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        phoneNumber: _optional(_phoneController),
+        location: _optional(_locationController),
+        professionalTitle: _optional(_professionalTitleController),
       );
 
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Registration successful!'),
-        ),
-      );
+      showMessage(context, 'Account created. You can now log in.');
+      RegisterNavigation.navigateToLogin(context);
     } catch (e) {
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Registration failed: $e'),
-        ),
-      );
+      showMessage(context, errorMessage(e), isError: true);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  // An empty optional field is sent as "no value"
+  String? _optional(TextEditingController controller) {
+    final text = controller.text.trim();
+    return text.isEmpty ? null : text;
+  }
+
+  String? _validateFullName(String? value) {
+    return (value ?? '').trim().isEmpty ? 'Enter your full name.' : null;
+  }
+
+  String? _validateEmail(String? value) {
+    final isValid = RegExp(
+      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+    ).hasMatch((value ?? '').trim());
+
+    return isValid ? null : 'Enter a valid email address.';
+  }
+
+  String? _validatePassword(String? value) {
+    final password = value ?? '';
+
+    if (password.length < 8) {
+      return 'Use at least 8 characters.';
+    }
+
+    if (!RegExp(r'[A-Za-z]').hasMatch(password) ||
+        !RegExp(r'\d').hasMatch(password)) {
+      return 'Include at least one letter and one number.';
+    }
+
+    return null;
+  }
+
+  String? _validateConfirmation(String? value) {
+    return value == _passwordController.text ? null : 'Passwords do not match.';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Full Name
-        const Mytexte(text: 'Full Name'),
-        const SizedBox(height: 8),
-        Myfield(
-          hintText: 'Enter your full name',
-          prefixIcon: Icons.person_outline,
-          controller: fullNameController,
-        ),
-
-        const SizedBox(height: 20),
-
-        // Email Address
-        const Mytexte(text: 'Email Address'),
-        const SizedBox(height: 8),
-        Myfield(
-          hintText: 'Enter your email address',
-          prefixIcon: Icons.email_outlined,
-          keyboardType: TextInputType.emailAddress,
-          controller: emailController,
-        ),
-
-        const SizedBox(height: 20),
-
-        // Phone Number
-        const Mytexte(text: 'Phone Number (optional)'),
-        const SizedBox(height: 8),
-        Myfield(
-          hintText: 'Enter your phone number',
-          prefixIcon: Icons.phone_outlined,
-          keyboardType: TextInputType.phone,
-          controller: phoneController,
-        ),
-
-        const SizedBox(height: 20),
-
-        // Location
-        const Mytexte(text: 'Location (optional)'),
-        const SizedBox(height: 8),
-        Myfield(
-          hintText: 'City, country',
-          prefixIcon: Icons.location_on_outlined,
-          controller: locationController,
-        ),
-
-        const SizedBox(height: 20),
-
-        // Professional Title
-        const Mytexte(text: 'Professional Title (optional)'),
-        const SizedBox(height: 8),
-        Myfield(
-          hintText: 'e.g. Software Engineering Student',
-          prefixIcon: Icons.work_outline_rounded,
-          controller: professionalTitleController,
-        ),
-
-        const SizedBox(height: 20),
-
-        // Password
-        const Mytexte(text: 'Password'),
-        const SizedBox(height: 8),
-        Myfield(
-          hintText: 'Enter your password',
-          prefixIcon: Icons.lock_outline,
-          obscureText: true,
-          controller: passwordController,
-        ),
-
-        const SizedBox(height: 20),
-
-        // Confirm Password
-        const Mytexte(text: 'Confirm Password'),
-        const SizedBox(height: 8),
-        Myfield(
-          hintText: 'Re-enter your password',
-          prefixIcon: Icons.lock_outline,
-          obscureText: true,
-          controller: confirmPasswordController,
-        ),
-
-        const SizedBox(height: 25),
-
-        // Register Button
-        SizedBox(
-          height: 50,
-          child: Mybutton(
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppTextField(
+            controller: _fullNameController,
+            label: 'Full Name',
+            hintText: 'Enter your full name',
+            icon: Icons.person_outline,
+            textCapitalization: TextCapitalization.words,
+            validator: _validateFullName,
+          ),
+          const SizedBox(height: 18),
+          AppTextField(
+            controller: _emailController,
+            label: 'Email Address',
+            hintText: 'Enter your email address',
+            icon: Icons.email_outlined,
+            keyboardType: TextInputType.emailAddress,
+            validator: _validateEmail,
+          ),
+          const SizedBox(height: 18),
+          AppTextField(
+            controller: _phoneController,
+            label: 'Phone Number (optional)',
+            hintText: 'Enter your phone number',
+            icon: Icons.phone_outlined,
+            keyboardType: TextInputType.phone,
+            validator: validateOptionalPhone,
+          ),
+          const SizedBox(height: 18),
+          AppTextField(
+            controller: _locationController,
+            label: 'Location (optional)',
+            hintText: 'City, country',
+            icon: Icons.location_on_outlined,
+            textCapitalization: TextCapitalization.words,
+          ),
+          const SizedBox(height: 18),
+          AppTextField(
+            controller: _professionalTitleController,
+            label: 'Professional Title (optional)',
+            hintText: 'e.g. Software Engineering Student',
+            icon: Icons.work_outline_rounded,
+            textCapitalization: TextCapitalization.words,
+          ),
+          const SizedBox(height: 18),
+          PasswordField(
+            controller: _passwordController,
+            label: 'Password',
+            hintText: 'At least 8 characters',
+            validator: _validatePassword,
+          ),
+          const SizedBox(height: 18),
+          PasswordField(
+            controller: _confirmPasswordController,
+            label: 'Confirm Password',
+            hintText: 'Re-enter your password',
+            textInputAction: TextInputAction.done,
+            validator: _validateConfirmation,
+          ),
+          const SizedBox(height: 24),
+          PrimaryButton(
             text: 'Register',
+            isLoading: _isLoading,
             onPressed: _handleRegister,
           ),
-        ),
-
-        const SizedBox(height: 15),
-
-        // Login Navigation
-        Myrow(
-          text: 'Already have an account?',
-          onPressed: () =>
-              RegisterNavigation.navigateToLogin(context),
-          buttonText: 'Login',
-        ),
-      ],
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text('Already have an account?'),
+              TextButton(
+                onPressed: () => RegisterNavigation.navigateToLogin(context),
+                child: const Text('Login'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

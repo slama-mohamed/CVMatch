@@ -1,7 +1,8 @@
-
 import 'package:cvmatch_app/common/widgets/custom_bottom_navbar.dart';
 import 'package:cvmatch_app/core/constants/route_name.dart';
+import 'package:cvmatch_app/features/ai_analysis/presentation/page/analysis_details_page.dart';
 import 'package:cvmatch_app/features/history/presentation/widget/analysis_history_card.dart';
+import 'package:cvmatch_app/features/home/presentation/functions/home_actions.dart';
 import 'package:cvmatch_app/features/home/presentation/widget/home_header.dart';
 import 'package:cvmatch_app/features/home/presentation/widget/home_statistics.dart';
 import 'package:cvmatch_app/features/home/presentation/widget/quick_access_card.dart';
@@ -10,41 +11,54 @@ import 'package:cvmatch_app/features/home/presentation/widget/start_analysis_car
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-class HomeForm extends StatelessWidget {
+class HomeForm extends StatefulWidget {
   const HomeForm({super.key});
 
+  @override
+  State<HomeForm> createState() => _HomeFormState();
+}
+
+class _HomeFormState extends State<HomeForm> {
   static const _background = Color(0xFFF6F8FC);
 
-  // Temporary sample data
-  static final _recentAnalyses = [
-    AnalysisHistoryItem(
-      id: 1,
-      cvId: 1,
-      cvFileName: 'Mohamed_CV.pdf',
-      jobOfferId: 1,
-      jobTitle: 'Flutter Developer',
-      analyzedAt: DateTime(2026, 12, 12),
-      matchScore: 94,
-    ),
-    AnalysisHistoryItem(
-      id: 2,
-      cvId: 1,
-      cvFileName: 'Mohamed_CV.pdf',
-      jobOfferId: 2,
-      jobTitle: 'Senior Mobile Engineer',
-      analyzedAt: DateTime(2026, 12, 9),
-      matchScore: 86,
-    ),
-    AnalysisHistoryItem(
-      id: 3,
-      cvId: 1,
-      cvFileName: 'Mohamed_CV.pdf',
-      jobOfferId: 3,
-      jobTitle: 'Product Designer',
-      analyzedAt: DateTime(2026, 12, 5),
-      matchScore: 76,
-    ),
-  ];
+  HomeData? _data;
+  bool _hasError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHome();
+  }
+
+  Future<void> _loadHome() async {
+    try {
+      final data = await HomeActions.loadHome();
+
+      if (!mounted) return;
+      setState(() {
+        _data = data;
+        _hasError = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _hasError = true);
+    }
+  }
+
+  // Open a page, then refresh the numbers when the user comes back
+  Future<void> _openAndRefresh(String routeName) async {
+    await context.pushNamed(routeName);
+
+    if (mounted) await _loadHome();
+  }
+
+  void _openAnalysisDetails(AnalysisHistoryItem analysis) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AnalysisDetailsPage.saved(analysis.id),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,9 +71,8 @@ class HomeForm extends StatelessWidget {
         backgroundColor: _background,
         surfaceTintColor: Colors.transparent,
         title: HomeHeader(
-          userName: 'Mohamed',
-          onProfileTap: () =>
-              context.goNamed(RouteName.profilePageName),
+          userName: _data?.firstName ?? '',
+          onProfileTap: () => context.goNamed(RouteName.profilePageName),
         ),
       ),
       body: SafeArea(
@@ -67,103 +80,109 @@ class HomeForm extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  StartAnalysisCard(
-                    onStartAnalysis: () {
-                      context.push('/ai-analysis');
-                    },
-                  ),
-                  const SizedBox(height: 24),
-                  const Text(
-                    'Your activity',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF172033),
+            child: RefreshIndicator(
+              onRefresh: _loadHome,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    StartAnalysisCard(
+                      onStartAnalysis: () =>
+                          _openAndRefresh(RouteName.aiAnalysisPage),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  const HomeStatistics(
-                    totalAnalyses: 12,
-                    averageMatchScore: 78,
-                    cvsUploaded: 3,
-                  ),
-                  const SizedBox(height: 26),
-                  RecentAnalyses(
-                    analyses: _recentAnalyses,
-                    onViewAll: () =>
-                        context.goNamed(RouteName.historyPageName),
-                    onAnalysisTap: (analysis) =>
-                        _openAnalysisDetails(context, analysis),
-                  ),
-                  const SizedBox(height: 24),
-                  const Text(
-                    'Quick access',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF172033),
+                    const SizedBox(height: 24),
+                    ..._buildActivity(),
+                    const SizedBox(height: 24),
+                    _buildSectionTitle('Quick access'),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: QuickAccessCard(
+                            title: 'My CVs',
+                            subtitle: 'Manage your resumes',
+                            icon: Icons.description_outlined,
+                            onTap: () => _openAndRefresh(RouteName.myCvsPage),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: QuickAccessCard(
+                            title: 'History',
+                            subtitle: 'Review your past analyses',
+                            icon: Icons.history_rounded,
+                            onTap: () =>
+                                context.goNamed(RouteName.historyPageName),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: QuickAccessCard(
-                          title: 'My CVs',
-                          subtitle: 'Manage your resumes',
-                          icon: Icons.description_outlined,
-                          onTap: () =>
-                              _showUnavailable(context, 'CV library'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: QuickAccessCard(
-                          title: 'Job Offers',
-                          subtitle: 'Explore opportunities',
-                          icon: Icons.work_outline_rounded,
-                          onTap: () =>
-                              _showUnavailable(context, 'Job offers'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-      bottomNavigationBar: CustomBottomNavBar(
-        currentIndex: 0,
-      ),
+      bottomNavigationBar: const CustomBottomNavBar(currentIndex: 0),
     );
   }
 
-  void _showUnavailable(BuildContext context, String destination) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('$destination is not available yet.'),
-          behavior: SnackBarBehavior.floating,
+  // Statistics and recent analyses, or a loading / error message
+  List<Widget> _buildActivity() {
+    if (_hasError) {
+      return [
+        const Text(
+          'Unable to load your activity.',
+          textAlign: TextAlign.center,
         ),
-      );
+        TextButton(
+          onPressed: () {
+            setState(() => _hasError = false);
+            _loadHome();
+          },
+          child: const Text('Retry'),
+        ),
+      ];
+    }
+
+    final data = _data;
+
+    if (data == null) {
+      return const [
+        Padding(
+          padding: EdgeInsets.all(24),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      ];
+    }
+
+    return [
+      _buildSectionTitle('Your activity'),
+      const SizedBox(height: 12),
+      HomeStatistics(
+        totalAnalyses: data.analyses.length,
+        averageMatchScore: data.averageScore,
+        cvsUploaded: data.cvCount,
+      ),
+      const SizedBox(height: 26),
+      RecentAnalyses(
+        analyses: data.analyses.take(3).toList(),
+        onViewAll: () => context.goNamed(RouteName.historyPageName),
+        onAnalysisTap: _openAnalysisDetails,
+      ),
+    ];
   }
 
-  void _openAnalysisDetails(
-    BuildContext context,
-    AnalysisHistoryItem analysis,
-  ) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            AnalysisDetailsPlaceholderPage(analysis: analysis),
+  Widget _buildSectionTitle(String title) {
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: Color(0xFF172033),
       ),
     );
   }

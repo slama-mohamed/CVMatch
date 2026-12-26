@@ -1,7 +1,8 @@
+import 'package:cvmatch_app/common/widgets/app_text_field.dart';
 import 'package:cvmatch_app/core/constants/route_name.dart';
+import 'package:cvmatch_app/core/utils/common_function.dart';
 import 'package:cvmatch_app/features/forgot_password/presentation/functions/forgot_password_actions.dart';
 import 'package:cvmatch_app/features/forgot_password/presentation/widget/reset_page_layout.dart';
-import 'package:cvmatch_app/features/forgot_password/presentation/widget/reset_text_field.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -38,7 +39,7 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
         isLoading: _isLoading,
         onSubmit: _sendCode,
         fields: [
-          ResetTextField(
+          AppTextField(
             controller: _emailController,
             label: 'Email Address',
             hintText: 'Enter your email address',
@@ -79,9 +80,9 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
       context.pushNamed(RouteName.resetPasswordPageName, extra: email);
     } on DioException catch (error) {
       if (!mounted) return;
-      showResetMessage(
+      showMessage(
         context,
-        ForgotPasswordActions.errorMessage(error),
+        errorMessage(error),
         isError: true,
       );
     } finally {
