@@ -3,6 +3,8 @@ package com.cvmatch.api.service;
 
 import tools.jackson.databind.JsonNode;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -13,6 +15,9 @@ import org.springframework.web.client.RestClientResponseException;
 
 @Service
 public class AiServiceClient {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(AiServiceClient.class);
 
     private final RestClient aiRestClient;
 
@@ -53,15 +58,6 @@ public class AiServiceClient {
         MultiValueMap<String, org.springframework.http.HttpEntity<?>> body = builder.build();
 
         try {
-
-            System.out.println("========== MULTIPART DEBUG ==========");
-            System.out.println("PDF bytes: " + pdfBytes.length);
-            System.out.println("Filename: " + fileName);
-            System.out.println("Job text length: " + jobText.length());
-            System.out.println("Multipart fields: " + body.keySet());
-            System.out.println("Content-Type: multipart/form-data");
-            System.out.println("=====================================");
-
             return aiRestClient.post()
                     .uri("/api/v1/match")
                     .body(body)
@@ -69,11 +65,9 @@ public class AiServiceClient {
                     .body(JsonNode.class);
 
         } catch (RestClientResponseException exception) {
-
-            System.err.println("========== AI SERVICE ERROR ==========");
-            System.err.println("HTTP STATUS: " + exception.getStatusCode());
-            System.err.println("RESPONSE: " + exception.getResponseBodyAsString());
-            System.err.println("======================================");
+            log.warn("AI service error {}: {}",
+                    exception.getStatusCode(),
+                    exception.getResponseBodyAsString());
 
             throw exception;
         }

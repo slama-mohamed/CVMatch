@@ -10,5 +10,5 @@ import java.util.List;
 @Repository
 public interface AnalysisSkillRepository extends JpaRepository<AnalysisSkill, Long> {
 
-    List<AnalysisSkill> findByAnalysisId(Long analysisId);
+    List<AnalysisSkill> findByAnalysisIdOrderByIdAsc(Long analysisId);
 }

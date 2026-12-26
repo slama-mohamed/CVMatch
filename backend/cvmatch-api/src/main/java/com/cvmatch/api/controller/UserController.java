@@ -1,6 +1,7 @@
 
 package com.cvmatch.api.controller;
 
+import com.cvmatch.api.dto.MessageResponse;
 import com.cvmatch.api.dto.UserProfileResponse;
 import com.cvmatch.api.dto.UpdateProfileRequest;
 import com.cvmatch.api.dto.ChangePasswordRequest;
@@ -33,7 +34,7 @@ public class UserController {
         User user = userService.findByEmail(email)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
-                                "Utilisateur introuvable."));
+                                "User not found."));
 
         UserProfileResponse response = new UserProfileResponse(
                 user.getId(),
@@ -78,7 +79,7 @@ public class UserController {
 
     // Change current user password
     @PutMapping("/me/password")
-    public ResponseEntity<String> changePassword(
+    public ResponseEntity<MessageResponse> changePassword(
             Authentication authentication,
             @Valid @RequestBody ChangePasswordRequest request) {
 
@@ -90,8 +91,8 @@ public class UserController {
                 request.getNewPassword()
         );
 
-        return ResponseEntity.ok(
+        return ResponseEntity.ok(new MessageResponse(
                 "Password updated successfully."
-        );
+        ));
     }
 }

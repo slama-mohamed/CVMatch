@@ -51,14 +51,14 @@ public class UserService {
         User user = userRepository.findByEmail(currentEmail)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
-                                "Utilisateur introuvable."));
+                                "User not found."));
 
         // Check if the new email belongs to another user
         if (!currentEmail.equalsIgnoreCase(email)
                 && userRepository.existsByEmail(email)) {
 
             throw new IllegalArgumentException(
-                    "Cette adresse email est déjà utilisée.");
+                    "This email address is already used.");
         }
 
         user.setFullName(fullName);

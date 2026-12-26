@@ -2,6 +2,7 @@
 package com.cvmatch.api.controller;
 
 import com.cvmatch.api.dto.AiAnalysisRequest;
+import com.cvmatch.api.dto.AnalysisDetailsResponse;
 import com.cvmatch.api.dto.AnalysisHistoryResponse;
 import com.cvmatch.api.entity.User;
 import com.cvmatch.api.repository.UserRepository;
@@ -37,14 +38,8 @@ public class AiAnalysisController {
                         @Valid @RequestBody AiAnalysisRequest request,
                         Authentication authentication) throws IOException {
 
-                // Diagnostic
-                System.out.println(
-                                ">>> AI ANALYSIS CONTROLLER REACHED <<<");
-
                 // Get connected user's email from JWT authentication
                 String email = authentication.getName();
-
-                System.out.println("Authenticated email: " + email);
 
                 // Find connected user
                 User user = userRepository.findByEmail(email)
@@ -73,6 +68,18 @@ public class AiAnalysisController {
                 List<AnalysisHistoryResponse> history = aiAnalysisService.getAnalysisHistory(user.getId());
 
                 return ResponseEntity.ok(history);
+        }
+
+        @GetMapping("/{id}")
+        public ResponseEntity<AnalysisDetailsResponse> getDetails(
+                        @PathVariable Long id,
+                        Authentication authentication) {
+
+                User user = userRepository.findByEmail(authentication.getName())
+                                .orElseThrow(() -> new RuntimeException("User not found"));
+
+                return ResponseEntity.ok(
+                                aiAnalysisService.getAnalysisDetails(id, user.getId()));
         }
 
 }

@@ -10,5 +10,5 @@ import java.util.List;
 @Repository
 public interface RecommendationRepository extends JpaRepository<Recommendation, Long> {
 
-    List<Recommendation> findByAnalysisId(Long analysisId);
+    List<Recommendation> findByAnalysisIdOrderByIdAsc(Long analysisId);
 }

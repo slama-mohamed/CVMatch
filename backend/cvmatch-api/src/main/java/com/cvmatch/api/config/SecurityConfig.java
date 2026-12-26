@@ -37,7 +37,7 @@ public class SecurityConfig {
                     response.setContentType("application/json");
                     response.setCharacterEncoding("UTF-8");
                     response.getWriter().write(
-                        "{\"message\":\"Authentification requise. Veuillez fournir un token JWT valide.\"}"
+                        "{\"message\":\"Authentication required.\"}"
                     );
                 })
             )

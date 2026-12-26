@@ -13,21 +13,21 @@ import org.springframework.web.server.ResponseStatusException;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgument(
+    public ResponseEntity<MessageResponse> handleIllegalArgument(
             IllegalArgumentException exception) {
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(exception.getMessage());
+                .body(new MessageResponse(exception.getMessage()));
     }
 
     @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<String> handleResponseStatus(
+    public ResponseEntity<MessageResponse> handleResponseStatus(
             ResponseStatusException exception) {
 
         return ResponseEntity
                 .status(exception.getStatusCode())
-                .body(exception.getReason());
+                .body(new MessageResponse(exception.getReason()));
     }
 
     @ExceptionHandler(InvalidResetCodeException.class)
@@ -36,6 +36,15 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .badRequest()
+                .body(new MessageResponse(exception.getMessage()));
+    }
+
+    @ExceptionHandler(AnalysisNotFoundException.class)
+    public ResponseEntity<MessageResponse> handleAnalysisNotFound(
+            AnalysisNotFoundException exception) {
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
                 .body(new MessageResponse(exception.getMessage()));
     }
 
