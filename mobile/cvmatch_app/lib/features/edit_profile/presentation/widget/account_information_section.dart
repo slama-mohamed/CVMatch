@@ -7,11 +7,9 @@ class AccountInformationSection extends StatelessWidget {
   const AccountInformationSection({
     super.key,
     required this.accountEmail,
-    required this.creationDate,
   });
 
   final String accountEmail;
-  final String creationDate;
 
   @override
   Widget build(BuildContext context) {
@@ -23,12 +21,6 @@ class AccountInformationSection extends StatelessWidget {
             icon: Icons.alternate_email_rounded,
             label: 'Account email',
             value: accountEmail,
-          ),
-          const ProfileRowDivider(),
-          ProfileInfoRow(
-            icon: Icons.calendar_month_outlined,
-            label: 'Account created',
-            value: creationDate,
           ),
           const SizedBox(height: 8),
           Align(

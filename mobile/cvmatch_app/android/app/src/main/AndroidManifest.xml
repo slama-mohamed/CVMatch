@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Needed to reach the backend, also in the release version -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
-        android:label="cvmatch_app"
+        android:label="CVMatch"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

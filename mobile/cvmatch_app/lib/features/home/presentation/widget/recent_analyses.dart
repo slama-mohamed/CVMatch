@@ -41,6 +41,11 @@ class RecentAnalyses extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
+        if (analyses.isEmpty)
+          const Text(
+            'No analyses yet. Start your first one above!',
+            style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+          ),
         for (final analysis in analyses)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

@@ -1,3 +1,4 @@
+import 'package:cvmatch_app/core/utils/common_function.dart';
 import 'package:cvmatch_app/features/cvs/presentation/widget/build_empty_state.dart';
 import 'package:cvmatch_app/features/cvs/presentation/widget/refresh_indicator.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +8,6 @@ import 'package:cvmatch_app/features/cvs/data/models/cv_model.dart';
 import 'package:cvmatch_app/features/cvs/functions/cv_actions.dart';
 
 const Color _blue = Color(0xFF2563EB);
-const Color _background = Color(0xFFF7F9FC);
 const Color _darkText = Color(0xFF172033);
 const Color _mutedText = Color(0xFF718096);
 
@@ -89,9 +89,7 @@ class _MyCvsPageState extends State<MyCvsPage> {
         _loadCvs();
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('CV uploaded successfully!')),
-      );
+      showMessage(context, 'CV uploaded successfully!');
     } catch (e) {
       if (!mounted) return;
 
@@ -99,21 +97,14 @@ class _MyCvsPageState extends State<MyCvsPage> {
         _isUploading = false;
       });
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Upload failed: $e')));
+      showMessage(context, errorMessage(e), isError: true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _background,
-
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        foregroundColor: _darkText,
         title: const Text(
           'My CVs',
           style: TextStyle(fontWeight: FontWeight.w700),
@@ -168,7 +159,7 @@ class _MyCvsPageState extends State<MyCvsPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${snapshot.error}',
+                      errorMessage(snapshot.error!),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: _mutedText),
                     ),
@@ -191,15 +182,9 @@ class _MyCvsPageState extends State<MyCvsPage> {
             return const BuildEmptyState();
           }
 
-          return RefreshIndicatorWidget(
-            cvs: cvs,
-            onRefresh: _refreshCvs,
-          );
+          return RefreshIndicatorWidget(cvs: cvs, onRefresh: _refreshCvs);
         },
       ),
     );
   }
-
-
-
 }

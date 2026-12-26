@@ -7,7 +7,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'fake_backend.dart';
+
 void main() {
+  late FakeBackend backend;
+
+  setUp(() {
+    backend = FakeBackend.install();
+    backend.answers['GET /api/users/me'] = {
+      'userId': 1,
+      'fullName': 'Sara Ben Ali',
+      'email': 'sara@example.com',
+    };
+    backend.answers['PUT /api/users/me/password'] = {'message': 'ok'};
+  });
+
   testWidgets('requires all password fields', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: ChangePasswordForm()));
 
@@ -52,6 +66,21 @@ void main() {
       expect(find.text('Password updated successfully.'), findsOneWidget);
     },
   );
+
+  testWidgets('shows the reason when the backend refuses', (tester) async {
+    backend.answers.clear();
+    backend.errors['PUT /api/users/me/password'] = (
+      status: 400,
+      message: 'Current password is incorrect.',
+    );
+    await tester.pumpWidget(const MaterialApp(home: ChangePasswordForm()));
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Wrong1234');
+    await _submitPasswords(tester, fields, 'NewPass456', 'NewPass456');
+
+    expect(find.text('Current password is incorrect.'), findsOneWidget);
+  });
 
   testWidgets('enforces password rules and confirmation matching', (
     tester,
@@ -122,6 +151,7 @@ void main() {
     addTearDown(router.dispose);
 
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Change Password'));
     await tester.tap(find.text('Change Password'));
     await tester.pumpAndSettle();

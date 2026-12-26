@@ -1,5 +1,6 @@
 
 import 'package:cvmatch_app/common/widgets/custom_bottom_navbar.dart';
+import 'package:cvmatch_app/features/ai_analysis/presentation/page/analysis_details_page.dart';
 import 'package:cvmatch_app/features/history/presentation/functions/cv_actions.dart';
 import 'package:cvmatch_app/features/history/presentation/widget/analysis_history_card.dart';
 import 'package:cvmatch_app/features/history/presentation/widget/history_filter.dart';
@@ -289,9 +290,7 @@ class _HistoryFormState extends State<HistoryForm> {
   ) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => AnalysisDetailsPlaceholderPage(
-          analysis: analysis,
-        ),
+        builder: (_) => AnalysisDetailsPage.saved(analysis.id),
       ),
     );
   }

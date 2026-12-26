@@ -1,4 +1,4 @@
-
+import 'package:cvmatch_app/features/ai_analysis/data/analysis_details.dart';
 import 'package:dio/dio.dart';
 
 class AiAnalysisRemoteDataSource {
@@ -6,7 +6,7 @@ class AiAnalysisRemoteDataSource {
 
   AiAnalysisRemoteDataSource(this.dio);
 
-  Future<Map<String, dynamic>> analyze({
+  Future<AnalysisDetails> analyze({
     required int cvId,
     required String jobText,
     required String language,
@@ -20,8 +20,17 @@ class AiAnalysisRemoteDataSource {
         'language': language,
         'useLlm': useLlm,
       },
+      // An analysis can take longer than the other requests
+      options: Options(receiveTimeout: const Duration(seconds: 60)),
     );
 
-    return Map<String, dynamic>.from(response.data);
+    return AnalysisDetails.fromAiResult(response.data);
+  }
+
+  // Get a saved analysis
+  Future<AnalysisDetails> getDetails(int analysisId) async {
+    final response = await dio.get('/api/analyses/$analysisId');
+
+    return AnalysisDetails.fromSaved(response.data);
   }
 }

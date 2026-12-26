@@ -1,6 +1,12 @@
-
 import 'package:cvmatch_app/features/ai_analysis/presentation/functions/ai_analysis_actions.dart';
+import 'package:cvmatch_app/common/widgets/primary_button.dart';
+import 'package:cvmatch_app/core/constants/route_name.dart';
+import 'package:cvmatch_app/core/theme/app_colors.dart';
+import 'package:cvmatch_app/core/utils/common_function.dart';
+import 'package:cvmatch_app/features/ai_analysis/presentation/page/analysis_details_page.dart';
+import 'package:cvmatch_app/features/profile/presentation/widget/profile_section.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:cvmatch_app/features/cvs/data/models/cv_model.dart';
 import 'package:cvmatch_app/features/cvs/functions/cv_actions.dart';
@@ -13,8 +19,7 @@ class AiAnalysisPage extends StatefulWidget {
 }
 
 class _AiAnalysisPageState extends State<AiAnalysisPage> {
-  final TextEditingController jobTextController =
-      TextEditingController();
+  final TextEditingController jobTextController = TextEditingController();
 
   List<CvModel> cvs = [];
 
@@ -24,7 +29,7 @@ class _AiAnalysisPageState extends State<AiAnalysisPage> {
   bool isLoadingCvs = true;
   bool isAnalyzing = false;
 
-  String? errorMessage;
+  String? errorText;
 
   @override
   void initState() {
@@ -36,7 +41,7 @@ class _AiAnalysisPageState extends State<AiAnalysisPage> {
   Future<void> loadCvs() async {
     setState(() {
       isLoadingCvs = true;
-      errorMessage = null;
+      errorText = null;
     });
 
     try {
@@ -53,31 +58,32 @@ class _AiAnalysisPageState extends State<AiAnalysisPage> {
 
       setState(() {
         isLoadingCvs = false;
-        errorMessage = e.toString();
+        errorText = errorMessage(e);
       });
     }
+  }
+
+  // Let the user add a CV, then reload the list
+  Future<void> openMyCvs() async {
+    await context.pushNamed(RouteName.myCvsPage);
+
+    if (mounted) await loadCvs();
   }
 
   // Launch AI analysis
   Future<void> analyzeCv() async {
     if (selectedCvId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a CV.'),
-        ),
-      );
+      showMessage(context, 'Please select a CV.', isError: true);
       return;
     }
 
     final jobText = jobTextController.text.trim();
 
     if (jobText.length < 20) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Job description must contain at least 20 characters.',
-          ),
-        ),
+      showMessage(
+        context,
+        'Job description must contain at least 20 characters.',
+        isError: true,
       );
       return;
     }
@@ -96,25 +102,19 @@ class _AiAnalysisPageState extends State<AiAnalysisPage> {
 
       if (!mounted) return;
 
-      debugPrint('AI ANALYSIS RESULT: $result');
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Analysis completed successfully!'),
-          backgroundColor: Colors.green,
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AnalysisDetailsPage.result(result),
         ),
       );
     } catch (e) {
       if (!mounted) return;
 
-      debugPrint('AI ANALYSIS ERROR: $e');
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Analysis failed: $e'),
-          backgroundColor: Colors.red,
-          duration: const Duration(seconds: 5),
-        ),
+      showMessage(
+        context,
+        'The analysis failed. Check your connection and that your CV is '
+        'a readable PDF, then try again.',
+        isError: true,
       );
     } finally {
       if (mounted) {
@@ -135,209 +135,112 @@ class _AiAnalysisPageState extends State<AiAnalysisPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('AI CV Analysis'),
-        centerTitle: true,
-      ),
-
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-
-          children: [
-            // Page introduction
-            const Text(
-              'Analyze your CV',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            const Text(
-              'Compare your CV with a job offer using AI.',
-              style: TextStyle(
-                color: Colors.grey,
-                fontSize: 14,
-              ),
-            ),
-
-            const SizedBox(height: 28),
-
-            // CV selection
-            const Text(
-              'Select your CV',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            if (isLoadingCvs)
-              const Center(
-                child: CircularProgressIndicator(),
-              )
-
-            else if (errorMessage != null)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Unable to load your CVs: $errorMessage',
-                    style: const TextStyle(
-                      color: Colors.red,
-                    ),
-                  ),
-
-                  TextButton(
-                    onPressed: loadCvs,
-                    child: const Text('Retry'),
-                  ),
-                ],
-              )
-
-            else if (cvs.isEmpty)
-              const Text(
-                'No CV found. Please upload a CV first.',
-                style: TextStyle(
-                  color: Colors.grey,
-                ),
-              )
-
-            else
-              DropdownButtonFormField<int>(
-                value: selectedCvId,
-
-                decoration: InputDecoration(
-                  hintText: 'Choose a CV',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-
-                items: cvs.map((cv) {
-                  return DropdownMenuItem<int>(
-                    value: cv.id,
-                    child: Text(
-                      cv.fileName,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  );
-                }).toList(),
-
-                onChanged: (value) {
-                  setState(() {
-                    selectedCvId = value;
-                  });
-                },
-              ),
-
-            const SizedBox(height: 24),
-
-            // Job description
-            const Text(
-              'Job description',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            TextField(
-              controller: jobTextController,
-              maxLines: 8,
-
-              decoration: InputDecoration(
-                hintText: 'Paste the job description here...',
-                alignLabelWithHint: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            // Language selection
-            const Text(
-              'Analysis language',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            DropdownButtonFormField<String>(
-              value: selectedLanguage,
-
-              decoration: InputDecoration(
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-
-              items: const [
-                DropdownMenuItem(
-                  value: 'en',
-                  child: Text('English'),
-                ),
-                DropdownMenuItem(
-                  value: 'fr',
-                  child: Text('Français'),
-                ),
-              ],
-
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() {
-                    selectedLanguage = value;
-                  });
-                }
-              },
-            ),
-
-            const SizedBox(height: 32),
-
-            // Analyze button
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-
-              child: ElevatedButton(
-                onPressed: isAnalyzing || isLoadingCvs || cvs.isEmpty
-                    ? null
-                    : analyzeCv,
-
-                child: isAnalyzing
-                    ? const SizedBox(
-                        height: 22,
-                        width: 22,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : const Text(
-                        'Analyze my CV',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-              ),
-            ),
-          ],
+        title: const Text(
+          'AI CV Analysis',
+          style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Compare your CV with a job offer using AI.',
+                    style: TextStyle(fontSize: 14, color: AppColors.mutedText),
+                  ),
+                  const SizedBox(height: 20),
+                  ProfileSectionCard(
+                    title: 'Select your CV',
+                    child: _buildCvSelection(),
+                  ),
+                  const SizedBox(height: 16),
+                  ProfileSectionCard(
+                    title: 'Job description',
+                    child: TextField(
+                      controller: jobTextController,
+                      minLines: 6,
+                      maxLines: 12,
+                      decoration: const InputDecoration(
+                        hintText: 'Paste the job description here...',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ProfileSectionCard(
+                    title: 'Analysis language',
+                    child: DropdownButtonFormField<String>(
+                      value: selectedLanguage,
+                      items: const [
+                        DropdownMenuItem(value: 'en', child: Text('English')),
+                        DropdownMenuItem(value: 'fr', child: Text('Français')),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => selectedLanguage = value);
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  PrimaryButton(
+                    text: 'Analyze my CV',
+                    isLoading: isAnalyzing,
+                    onPressed: isLoadingCvs || cvs.isEmpty ? null : analyzeCv,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // The list of CVs, or a loading / error / empty message
+  Widget _buildCvSelection() {
+    if (isLoadingCvs) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (errorText != null) {
+      return Column(
+        children: [
+          Text(errorText!, style: const TextStyle(color: AppColors.error)),
+          TextButton(onPressed: loadCvs, child: const Text('Retry')),
+        ],
+      );
+    }
+
+    if (cvs.isEmpty) {
+      return Column(
+        children: [
+          const Text(
+            'No CV found. Please upload a CV first.',
+            style: TextStyle(color: AppColors.mutedText),
+          ),
+          TextButton(onPressed: openMyCvs, child: const Text('Add a CV')),
+        ],
+      );
+    }
+
+    return DropdownButtonFormField<int>(
+      value: selectedCvId,
+      isExpanded: true,
+      decoration: const InputDecoration(hintText: 'Choose a CV'),
+      items: [
+        for (final cv in cvs)
+          DropdownMenuItem<int>(
+            value: cv.id,
+            child: Text(cv.fileName, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: (value) => setState(() => selectedCvId = value),
     );
   }
 }

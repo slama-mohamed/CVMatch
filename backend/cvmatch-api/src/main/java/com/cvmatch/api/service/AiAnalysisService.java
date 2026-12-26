@@ -1,8 +1,10 @@
 
 package com.cvmatch.api.service;
 
+import com.cvmatch.api.dto.AnalysisDetailsResponse;
 import com.cvmatch.api.dto.AnalysisHistoryResponse;
 import com.cvmatch.api.entity.*;
+import com.cvmatch.api.exception.AnalysisNotFoundException;
 import com.cvmatch.api.repository.*;
 
 import tools.jackson.databind.JsonNode;
@@ -19,6 +21,9 @@ import java.util.List;
 
 @Service
 public class AiAnalysisService {
+
+    private static final String UNTITLED_JOB = "Untitled job offer";
+    private static final int MAX_TITLE_LENGTH = 255;
 
     private final CvRepository cvRepository;
     private final AiServiceClient aiServiceClient;
@@ -75,7 +80,7 @@ public class AiAnalysisService {
         // 4. Save job offer
         JobOffer jobOffer = new JobOffer(
                 userId,
-                "Offre sans titre",
+                findJobTitle(result),
                 jobText);
 
         String detectedLanguage = result.path("job").path("language").asText("");
@@ -214,6 +219,73 @@ public class AiAnalysisService {
         }
 
         return history;
+    }
+
+    public AnalysisDetailsResponse getAnalysisDetails(
+            Long analysisId,
+            Long userId) {
+
+        Analysis analysis = analysisRepository
+                .findByIdAndUserId(analysisId, userId)
+                .orElseThrow(AnalysisNotFoundException::new);
+
+        List<AnalysisSkill> skills =
+                analysisSkillRepository.findByAnalysisIdOrderByIdAsc(analysisId);
+
+        return new AnalysisDetailsResponse(
+                analysis.getId(),
+                cvRepository.findById(analysis.getCvId())
+                        .map(Cv::getFileName).orElse(""),
+                jobOfferRepository.findById(analysis.getJobOfferId())
+                        .map(JobOffer::getTitle).orElse(UNTITLED_JOB),
+                analysis.getGlobalScore(),
+                analysis.getCreatedAt(),
+                skillNames(skills, "MATCHED"),
+                skillNames(skills, "MISSING"),
+                skillNames(skills, "EXTRA"),
+                recommendationRepository
+                        .findByAnalysisIdOrderByIdAsc(analysisId)
+                        .stream()
+                        .map(this::toRecommendationItem)
+                        .toList());
+    }
+
+    private List<String> skillNames(
+            List<AnalysisSkill> skills,
+            String matchStatus) {
+
+        return skills.stream()
+                .filter(skill -> matchStatus.equals(skill.getMatchStatus()))
+                .map(AnalysisSkill::getSkillName)
+                .toList();
+    }
+
+    // analyze() saves the title on the first line and the detail below it
+    private AnalysisDetailsResponse.RecommendationItem toRecommendationItem(
+            Recommendation recommendation) {
+
+        String[] parts = recommendation.getContent().split("\n", 2);
+
+        return new AnalysisDetailsResponse.RecommendationItem(
+                parts[0],
+                parts.length > 1 ? parts[1] : "",
+                recommendation.getPriority());
+    }
+
+    // Job title detected by the AI service in the job offer
+    private String findJobTitle(JsonNode result) {
+
+        JsonNode title = result.path("job").path("title");
+
+        if (!title.isTextual() || title.asText().isBlank()) {
+            return UNTITLED_JOB;
+        }
+
+        String text = title.asText().strip();
+
+        return text.length() > MAX_TITLE_LENGTH
+                ? text.substring(0, MAX_TITLE_LENGTH)
+                : text;
     }
 
     private void addSkills(

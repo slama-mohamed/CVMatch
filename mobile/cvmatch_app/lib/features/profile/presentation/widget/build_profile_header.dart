@@ -1,8 +1,6 @@
 
-import 'package:cvmatch_app/core/constants/route_name.dart';
 import 'package:cvmatch_app/features/profile/presentation/widget/profile_section.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 class BuildProfileHeader extends StatelessWidget {
   const BuildProfileHeader({
