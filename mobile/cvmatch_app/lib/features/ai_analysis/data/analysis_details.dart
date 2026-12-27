@@ -95,6 +95,7 @@ class AnalysisRecommendation {
     required this.title,
     required this.detail,
     required this.priority,
+    this.source = 'rules',
   });
 
   final String title;
@@ -103,11 +104,15 @@ class AnalysisRecommendation {
   /// high, medium or low
   final String priority;
 
+  /// "llm" when written by the AI, "rules" otherwise
+  final String source;
+
   factory AnalysisRecommendation.fromJson(dynamic json) {
     return AnalysisRecommendation(
       title: json['title']?.toString() ?? '',
       detail: json['detail']?.toString() ?? '',
       priority: json['priority']?.toString() ?? 'medium',
+      source: json['source']?.toString() ?? 'rules',
     );
   }
 }
