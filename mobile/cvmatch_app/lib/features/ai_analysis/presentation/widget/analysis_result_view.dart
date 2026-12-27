@@ -278,7 +278,20 @@ class _RecommendationCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _Badge(label: label, color: color, background: background),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                _Badge(label: label, color: color, background: background),
+                if (recommendation.source == 'llm')
+                  const _Badge(
+                    label: 'AI suggestion',
+                    color: _blue,
+                    background: Color(0xFFEAF1FE),
+                    icon: Icons.auto_awesome,
+                  ),
+              ],
+            ),
             const SizedBox(height: 10),
             Text(
               recommendation.title,

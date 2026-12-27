@@ -97,7 +97,7 @@ class _AiAnalysisPageState extends State<AiAnalysisPage> {
         cvId: selectedCvId!,
         jobText: jobText,
         language: selectedLanguage,
-        useLlm: false,
+        useLlm: true,
       );
 
       if (!mounted) return;

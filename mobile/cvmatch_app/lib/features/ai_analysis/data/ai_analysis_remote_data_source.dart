@@ -21,7 +21,7 @@ class AiAnalysisRemoteDataSource {
         'useLlm': useLlm,
       },
       // An analysis can take longer than the other requests
-      options: Options(receiveTimeout: const Duration(seconds: 60)),
+      options: Options(receiveTimeout: const Duration(seconds: 180)),
     );
 
     return AnalysisDetails.fromAiResult(response.data);
