@@ -1,10 +1,9 @@
-
+import 'package:cvmatch_app/core/utils/common_function.dart';
 import 'package:cvmatch_app/features/change_password/presentation/functions/change_password_actions.dart';
 import 'package:cvmatch_app/features/change_password/presentation/widget/password_field.dart';
 import 'package:cvmatch_app/features/change_password/presentation/widget/password_security_tips.dart';
 import 'package:cvmatch_app/features/change_password/presentation/widget/password_strength_indicator.dart';
 import 'package:cvmatch_app/features/profile/presentation/widget/profile_section.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -145,9 +144,7 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 12),
-          PasswordStrengthIndicator(
-            password: _newPasswordController.text,
-          ),
+          PasswordStrengthIndicator(password: _newPasswordController.text),
           const SizedBox(height: 18),
           PasswordField(
             controller: _confirmPasswordController,
@@ -252,97 +249,29 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
     return null;
   }
 
-  
-Future<void> _updatePassword() async {
-  if (!_formKey.currentState!.validate()) return;
+  Future<void> _updatePassword() async {
+    if (!_formKey.currentState!.validate()) return;
 
-  setState(() {
-    _isUpdating = true;
-  });
+    setState(() => _isUpdating = true);
 
-  try {
-    await ChangePasswordActions.updatePassword(
-      currentPassword: _currentPasswordController.text,
-      newPassword: _newPasswordController.text,
-    );
-
-    if (!mounted) return;
-
-    _currentPasswordController.clear();
-    _newPasswordController.clear();
-    _confirmPasswordController.clear();
-
-    setState(() {
-      _isUpdating = false;
-    });
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Password updated successfully.'),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Colors.green,
-        ),
+    try {
+      await ChangePasswordActions.updatePassword(
+        currentPassword: _currentPasswordController.text,
+        newPassword: _newPasswordController.text,
       );
 
-  } on DioException catch (error) {
-    debugPrint('========== PASSWORD ERROR ==========');
-    debugPrint('Type: ${error.type}');
-    debugPrint('Message: ${error.message}');
-    debugPrint('Status: ${error.response?.statusCode}');
-    debugPrint('Response: ${error.response?.data}');
-    debugPrint('Request URL: ${error.requestOptions.uri}');
-    debugPrint('====================================');
+      if (!mounted) return;
 
-    if (!mounted) return;
+      _currentPasswordController.clear();
+      _newPasswordController.clear();
+      _confirmPasswordController.clear();
 
-    String message;
-
-    if (error.response?.statusCode == 400) {
-      message = 'Current password is incorrect or new password is invalid.';
-    } else if (error.response?.statusCode == 401) {
-      message = 'Session expired. Please log in again.';
-    } else if (error.response?.statusCode == 404) {
-      message = 'User not found.';
-    } else if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.connectionError) {
-      message = 'Connection problem. Check your network.';
-    } else {
-      message = 'Password update failed. Please try again.';
+      showMessage(context, 'Password updated successfully.');
+    } catch (error) {
+      if (!mounted) return;
+      showMessage(context, errorMessage(error), isError: true);
+    } finally {
+      if (mounted) setState(() => _isUpdating = false);
     }
-
-    setState(() {
-      _isUpdating = false;
-    });
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Colors.red,
-        ),
-      );
-
-  } catch (error) {
-    debugPrint('UNEXPECTED ERROR: $error');
-
-    if (!mounted) return;
-
-    setState(() {
-      _isUpdating = false;
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('An unexpected error occurred.'),
-        backgroundColor: Colors.red,
-      ),
-    );
   }
-}
-
 }

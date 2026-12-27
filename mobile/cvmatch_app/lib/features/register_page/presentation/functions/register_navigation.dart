@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 class RegisterNavigation {
   static void navigateToLogin(BuildContext context) {
-    GoRouter.of(context).pushNamed(RouteName.loginPageName);
+    GoRouter.of(context).goNamed(RouteName.loginPageName);
   }
 
 }

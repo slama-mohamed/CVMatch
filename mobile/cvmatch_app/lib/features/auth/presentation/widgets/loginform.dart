@@ -1,16 +1,11 @@
-
+import 'package:cvmatch_app/common/widgets/app_text_field.dart';
+import 'package:cvmatch_app/common/widgets/primary_button.dart';
 import 'package:cvmatch_app/core/constants/route_name.dart';
-import 'package:flutter/material.dart';
-
+import 'package:cvmatch_app/core/utils/common_function.dart';
 import 'package:cvmatch_app/features/auth/presentation/functions/login_actions.dart';
 import 'package:cvmatch_app/features/auth/presentation/functions/login_navigation.dart';
-
-import 'package:cvmatch_app/features/auth/presentation/widgets/Forgotpasstext.dart';
-import 'package:cvmatch_app/features/auth/presentation/widgets/mfield.dart';
-import 'package:cvmatch_app/features/auth/presentation/widgets/mrow.dart';
-import 'package:cvmatch_app/features/auth/presentation/widgets/mtexte.dart';
-
-import 'package:cvmatch_app/features/register_page/presentation/widgets/mybutton.dart';
+import 'package:cvmatch_app/features/change_password/presentation/widget/password_field.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class Loginform extends StatefulWidget {
@@ -21,123 +16,100 @@ class Loginform extends StatefulWidget {
 }
 
 class _LoginformState extends State<Loginform> {
-  final TextEditingController emailController =
-      TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
 
-  final TextEditingController passwordController =
-      TextEditingController();
+  final LoginActions _loginActions = LoginActions();
 
-  final LoginActions loginActions = LoginActions();
+  bool _isLoading = false;
 
   @override
   void dispose() {
-    emailController.dispose();
-    passwordController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
-  // Login function
   Future<void> _handleLogin() async {
-    final email = emailController.text.trim();
-    final password = passwordController.text;
+    if (!_formKey.currentState!.validate()) return;
 
-    // Check empty fields
-    if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill in all fields'),
-        ),
-      );
-      return;
-    }
+    setState(() => _isLoading = true);
 
-    // Call LoginActions
     try {
-      await loginActions.login(
-        email: email,
-        password: password,
+      await _loginActions.login(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
       );
 
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Login successful!'),
-        ),
-      );
-
-      // Navigate to the home page after successful login
-      context.goNamed(RouteName.profilePageName);
-
+      context.goNamed(RouteName.homePageName);
     } catch (e) {
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Login failed: $e'),
-        ),
+      showMessage(
+        context,
+        errorMessage(e, unauthorized: 'Incorrect email or password.'),
+        isError: true,
       );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Mtexte(text: 'Email Address'),
-
-        const SizedBox(height: 8),
-
-        Mfield(
-          hintText: 'Enter your email address',
-          prefixIcon: Icons.email_outlined,
-          keyboardType: TextInputType.emailAddress,
-          controller: emailController,
-        ),
-
-        const SizedBox(height: 20),
-
-        const Mtexte(text: 'Password'),
-
-        const SizedBox(height: 8),
-
-        Mfield(
-          hintText: 'Enter your password',
-          prefixIcon: Icons.lock_outline,
-          controller: passwordController,
-          obscureText: true,
-        ),
-
-        const SizedBox(height: 12),
-
-        Forgotpasstext(
-          text: 'Forgot Password?',
-          onPressed: () {
-            // Forgot password logic will be added later.
-          },
-        ),
-
-        const SizedBox(height: 15),
-
-        SizedBox(
-          height: 50,
-          child: Mybutton(
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppTextField(
+            controller: _emailController,
+            label: 'Email Address',
+            hintText: 'Enter your email address',
+            icon: Icons.email_outlined,
+            keyboardType: TextInputType.emailAddress,
+            validator: (value) => (value ?? '').trim().isEmpty
+                ? 'Enter your email address.'
+                : null,
+          ),
+          const SizedBox(height: 18),
+          PasswordField(
+            controller: _passwordController,
+            label: 'Password',
+            hintText: 'Enter your password',
+            textInputAction: TextInputAction.done,
+            validator: (value) =>
+                (value ?? '').isEmpty ? 'Enter your password.' : null,
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () =>
+                  LoginNavigation.navigateToForgotPassword(context),
+              child: const Text('Forgot Password?'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          PrimaryButton(
             text: 'Login',
+            isLoading: _isLoading,
             onPressed: _handleLogin,
           ),
-        ),
-
-        const SizedBox(height: 20),
-
-        Mrow(
-          text: "Don't have an account?",
-          buttonText: 'Register',
-          onPressed: () =>
-              LoginNavigation.navigateToRegister(context),
-        ),
-      ],
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text("Don't have an account?"),
+              TextButton(
+                onPressed: () => LoginNavigation.navigateToRegister(context),
+                child: const Text('Register'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

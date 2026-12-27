@@ -1,7 +1,10 @@
+
 package com.cvmatch.api.config;
 
 import com.cvmatch.api.service.JwtService;
+
 import io.jsonwebtoken.JwtException;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,11 +32,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(
             HttpServletRequest request,
             HttpServletResponse response,
-            FilterChain filterChain)
-            throws ServletException, IOException {
+            FilterChain filterChain
+    ) throws ServletException, IOException {
 
         String authHeader = request.getHeader("Authorization");
 
+        // Vérifier la présence du Bearer Token
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
@@ -42,8 +46,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = authHeader.substring(7);
 
         try {
+            // Extraire l'email du JWT
             String email = jwtService.extractEmail(token);
 
+            // Vérifier et authentifier l'utilisateur
             if (email != null
                     && SecurityContextHolder.getContext().getAuthentication() == null
                     && jwtService.isTokenValid(token, email)) {
@@ -62,10 +68,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 SecurityContextHolder.getContext()
                         .setAuthentication(authentication);
+
             }
 
         } catch (JwtException | IllegalArgumentException exception) {
+
             SecurityContextHolder.clearContext();
+
         }
 
         filterChain.doFilter(request, response);

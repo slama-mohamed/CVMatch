@@ -7,25 +7,25 @@ import jakarta.validation.constraints.Size;
 
 public class RegisterRequest {
 
-    @NotBlank(message = "Le nom complet est obligatoire")
-    @Size(max = 150)
+    @NotBlank(message = "Full name is required.")
+    @Size(max = 150, message = "Full name is too long.")
     private String fullName;
 
-    @NotBlank(message = "L'email est obligatoire")
-    @Email(message = "Adresse email invalide")
+    @NotBlank(message = "Email is required.")
+    @Email(message = "Invalid email address.")
     private String email;
 
-    @NotBlank(message = "Le mot de passe est obligatoire")
-    @Size(min = 8, message = "Le mot de passe doit contenir au moins 8 caractères")
+    @NotBlank(message = "Password is required.")
+    @Size(min = 8, message = "Password must contain at least 8 characters.")
     private String password;
 
-    @Size(max = 20)
+    @Size(max = 20, message = "Phone number is too long.")
     private String phoneNumber;
 
-    @Size(max = 150)
+    @Size(max = 150, message = "Location is too long.")
     private String location;
 
-    @Size(max = 150)
+    @Size(max = 150, message = "Professional title is too long.")
     private String professionalTitle;
 
     public RegisterRequest() {

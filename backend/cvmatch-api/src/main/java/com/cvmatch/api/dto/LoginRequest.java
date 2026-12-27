@@ -6,11 +6,11 @@ import jakarta.validation.constraints.NotBlank;
 
 public class LoginRequest {
 
-    @NotBlank(message = "L'email est obligatoire")
-    @Email(message = "Adresse email invalide")
+    @NotBlank(message = "Email is required.")
+    @Email(message = "Invalid email address.")
     private String email;
 
-    @NotBlank(message = "Le mot de passe est obligatoire")
+    @NotBlank(message = "Password is required.")
     private String password;
 
     public LoginRequest() {

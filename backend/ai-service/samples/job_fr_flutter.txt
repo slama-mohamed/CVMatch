@@ -1,0 +1,20 @@
+Développeur Mobile Flutter (H/F)
+
+Nous recherchons un développeur mobile pour rejoindre notre équipe produit à Tunis.
+
+Missions :
+- Concevoir et développer des applications mobiles avec Flutter
+- Intégrer des API REST sécurisées
+- Participer aux cérémonies Scrum
+
+Profil recherché :
+- Minimum 2 ans d'expérience en développement mobile
+- Maîtrise de Flutter et Dart
+- Bonne connaissance de Firebase et Git
+- Connaissance de SQL
+- Bac+5 en informatique
+
+Compétences appréciées :
+- Docker, CI/CD
+- Notions de Kotlin
+La maîtrise de l'anglais est un plus.

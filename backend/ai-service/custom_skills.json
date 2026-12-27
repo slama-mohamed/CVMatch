@@ -1,0 +1,9 @@
+{
+  "_comment": "Add skills here without changing the code, then restart uvicorn. Keys starting with _ are ignored. Categories: programming, web, backend, mobile, database, devops, tools, data_ai, methodology, soft_skills, languages, design, engineering, business, other.",
+  "_example": {
+    "category": "devops",
+    "aliases": ["pulumi", "pulumi iac"],
+    "case_sensitive": [],
+    "implies": ["Cloud"]
+  }
+}

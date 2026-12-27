@@ -1,4 +1,5 @@
 import 'package:cvmatch_app/core/navigation/router.dart';
+import 'package:cvmatch_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,12 +19,7 @@ class CVMatchApp extends StatelessWidget {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'CVMatch',
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.blue,
-        ),
-      ),
+      theme: AppTheme.light,
       routerConfig: AppRouter.router,
     );
   }

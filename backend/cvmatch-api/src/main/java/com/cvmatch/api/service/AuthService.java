@@ -34,7 +34,7 @@ public class AuthService {
 
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new IllegalArgumentException(
-                    "Cette adresse email est déjà utilisée."
+                    "This email address is already used."
             );
         }
 
@@ -61,7 +61,7 @@ public class AuthService {
                 savedUser.getId(),
                 savedUser.getFullName(),
                 savedUser.getEmail(),
-                "Inscription réussie !"
+                "Registration successful."
         );
     }
 
@@ -71,7 +71,7 @@ public class AuthService {
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.UNAUTHORIZED,
-                                "Email ou mot de passe incorrect."
+                                "Incorrect email or password."
                         )
                 );
 
@@ -81,7 +81,7 @@ public class AuthService {
 
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
-                    "Email ou mot de passe incorrect."
+                    "Incorrect email or password."
             );
         }
 
@@ -91,7 +91,7 @@ public class AuthService {
                 user.getId(),
                 user.getFullName(),
                 user.getEmail(),
-                "Connexion réussie !",
+                "Login successful.",
                 token
         );
     }

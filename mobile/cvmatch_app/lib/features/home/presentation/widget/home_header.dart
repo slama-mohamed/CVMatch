@@ -20,7 +20,7 @@ class HomeHeader extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                'Hello, $userName!',
+                userName.isEmpty ? 'Hello!' : 'Hello, $userName!',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

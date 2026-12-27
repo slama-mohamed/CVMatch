@@ -1,4 +1,6 @@
 import 'package:cvmatch_app/core/constants/route_name.dart';
+import 'package:cvmatch_app/core/network/dio_client.dart';
+import 'package:cvmatch_app/core/utils/common_function.dart';
 import 'package:cvmatch_app/features/edit_profile/presentation/widget/account_information_section.dart';
 import 'package:cvmatch_app/features/edit_profile/presentation/widget/edit_profile_actions.dart';
 import 'package:cvmatch_app/features/edit_profile/presentation/widget/edit_profile_avatar.dart';
@@ -105,7 +107,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
         _isLoading = false;
       });
 
-      _showTemporaryMessage('Unable to load your profile.');
+      showMessage(context, errorMessage(e), isError: true);
     }
   }
 
@@ -133,6 +135,8 @@ class _EditProfileFormState extends State<EditProfileForm> {
 
       if (!mounted) return;
 
+      final emailChanged = updatedProfile.email != _savedValues[1];
+
       setState(() {
         _userId = updatedProfile.userId;
         _fullNameController.text = updatedProfile.fullName;
@@ -146,8 +150,18 @@ class _EditProfileFormState extends State<EditProfileForm> {
         _isSaving = false;
       });
 
+      // The session belongs to the old email: a new login is needed
+      if (emailChanged) {
+        await DioClient.storage.delete(key: 'auth_token');
+
+        if (!mounted) return;
+        showMessage(context, 'Email updated. Please log in again.');
+        context.goNamed(RouteName.loginPageName);
+        return;
+      }
+
       // Return to Profile after successful update
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      showMessage(context, 'Profile updated successfully.');
       context.pop();
     } catch (e) {
       if (!mounted) return;
@@ -156,7 +170,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
         _isSaving = false;
       });
 
-      _showTemporaryMessage('Unable to update your profile.');
+      showMessage(context, errorMessage(e), isError: true);
     }
   }
 
@@ -209,6 +223,8 @@ class _EditProfileFormState extends State<EditProfileForm> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           child: Form(
             key: _formKey,
+            // Update canPop, to ask before losing the changes
+            onChanged: () => setState(() {}),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -216,10 +232,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
                 const SizedBox(height: 20),
                 _buildPersonalInformation(),
                 const SizedBox(height: 20),
-                AccountInformationSection(
-                  accountEmail: _emailController.text,
-                  creationDate: 'Not available',
-                ),
+                AccountInformationSection(accountEmail: _emailController.text),
                 const SizedBox(height: 24),
                 EditProfileActions(
                   onSave: _isSaving ? () {} : _saveChanges,
@@ -264,12 +277,12 @@ class _EditProfileFormState extends State<EditProfileForm> {
           const SizedBox(height: 16),
           EditProfileField(
             controller: _phoneController,
-            label: 'Phone Number',
+            label: 'Phone Number (optional)',
             hintText: 'Enter your phone number',
             icon: Icons.phone_outlined,
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.next,
-            validator: _validatePhone,
+            validator: validateOptionalPhone,
           ),
           const SizedBox(height: 16),
           EditProfileField(
@@ -306,19 +319,6 @@ class _EditProfileFormState extends State<EditProfileForm> {
 
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       return 'Enter a valid email address.';
-    }
-
-    return null;
-  }
-
-  String? _validatePhone(String? value) {
-    final phone = value?.trim() ?? '';
-    final digits = RegExp(r'\d').allMatches(phone).length;
-
-    if (!RegExp(r'^\+?[\d\s().-]+$').hasMatch(phone) ||
-        digits < 7 ||
-        digits > 15) {
-      return 'Enter a valid phone number.';
     }
 
     return null;
@@ -363,13 +363,5 @@ class _EditProfileFormState extends State<EditProfileForm> {
       setState(() => _allowPop = true);
       context.pop();
     }
-  }
-
-  void _showTemporaryMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-      );
   }
 }
